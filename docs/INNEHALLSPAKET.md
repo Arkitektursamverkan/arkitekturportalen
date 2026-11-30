@@ -59,7 +59,7 @@ docker compose exec api python -m app.services.content_pack list
 docker compose exec api python -m app.services.content_pack import ordlista
 ```
 
-Arkitekturobjekt (processer, system, information …) ingår inte. De flyttas
+Arkitekturobjekt (processer, applikationer, information …) ingår inte. De flyttas
 med export och återställning under Administration → Datarensning.
 
 ## Exportera

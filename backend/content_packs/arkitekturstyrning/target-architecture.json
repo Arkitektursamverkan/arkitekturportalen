@@ -44,8 +44,8 @@
         "kind": "domain",
         "title": "Applikationsarkitektur",
         "domain_key": "application",
-        "describes": "Systemen, hur de stödjer processerna och hur de hänger ihop.",
-        "answers": "Hur stödjer vi processerna? Vilka system behövs?",
+        "describes": "Applikationerna, hur de stödjer processerna och hur de hänger ihop.",
+        "answers": "Hur stödjer vi processerna? Vilka applikationer behövs?",
         "desired_state": [],
         "fact_boxes": []
       },

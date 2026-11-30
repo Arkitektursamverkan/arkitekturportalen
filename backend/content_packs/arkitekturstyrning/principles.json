@@ -13,15 +13,15 @@
     }
   },
   {
-    "name": "Processerna styr systemstödet",
+    "name": "Processerna styr applikationerna",
     "description": "",
     "attributes": {
       "identifier": "V-1",
       "domain": "Verksamhet",
-      "purpose": "• Systemen stödjer hur arbetet faktiskt utförs\n• Ansvaret för processer och system hänger ihop",
-      "not": "Arbetssätten anpassas efter systemen.",
-      "but": "Systemen väljs och konfigureras efter processerna.",
-      "means": "• Processen beskrivs innan systemstöd upphandlas\n• Varje process har en ägare",
+      "purpose": "• Applikationerna stödjer hur arbetet faktiskt utförs\n• Ansvaret för processer och applikationer hänger ihop",
+      "not": "Arbetssätten anpassas efter applikationerna.",
+      "but": "Applikationerna väljs och konfigureras efter processerna.",
+      "means": "• Processen beskrivs innan applikationer upphandlas\n• Varje process har en ägare",
       "status": "Förslag"
     }
   },
@@ -32,7 +32,7 @@
       "identifier": "I-1",
       "domain": "Information",
       "purpose": "• Samma information ska inte behöva registreras flera gånger\n• Beslut fattas på korrekt och aktuell information",
-      "not": "Information ägs av det system där den råkar finnas.",
+      "not": "Information ägs av den applikation där den råkar finnas.",
       "but": "Varje informationsmängd har en ansvarig och en huvudkälla.",
       "means": "• Begrepp definieras i ordlistan\n• Informationsobjekt har en utpekad huvudkälla",
       "status": "Förslag"
@@ -44,7 +44,7 @@
     "attributes": {
       "identifier": "A-1",
       "domain": "Applikation",
-      "purpose": "• Färre system att förvalta\n• Lägre kostnad och kortare införandetid",
+      "purpose": "• Färre applikationer att förvalta\n• Lägre kostnad och kortare införandetid",
       "not": "Varje behov löses med en ny lösning.",
       "but": "Befintliga lösningar prövas först, därefter standardprodukter.",
       "means": "• Applikationslandskapet granskas innan nyanskaffning\n• Egenutveckling kräver särskild motivering",
@@ -57,10 +57,10 @@
     "attributes": {
       "identifier": "A-2",
       "domain": "Applikation",
-      "purpose": "• System kan bytas ut utan att andra påverkas\n• Beroenden är kända och går att följa upp",
-      "not": "System kopplas direkt mot varandras databaser.",
-      "but": "System kommunicerar via dokumenterade och versionerade gränssnitt.",
-      "means": "• Varje integration är beskriven och har en ansvarig\n• Nya system ska erbjuda standardiserade gränssnitt",
+      "purpose": "• Applikationer kan bytas ut utan att andra påverkas\n• Beroenden är kända och går att följa upp",
+      "not": "Applikationer kopplas direkt mot varandras databaser.",
+      "but": "Applikationer kommunicerar via dokumenterade och versionerade gränssnitt.",
+      "means": "• Varje integration är beskriven och har en ansvarig\n• Nya applikationer ska erbjuda standardiserade gränssnitt",
       "status": "Förslag"
     }
   },

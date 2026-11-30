@@ -1,6 +1,6 @@
 # Arkitekturportalen — EA-applikationen
 
-A clickable, visual EA tool integrating external sources (SharePoint systems, 2C8 processes), with interactive graph-based views, process hierarchy, CSV import/export, and overlap/gap analysis.
+A clickable, visual EA tool integrating external sources (SharePoint applications, 2C8 processes), with interactive graph-based views, process hierarchy, CSV import/export, and overlap/gap analysis.
 
 ## Tech stack
 
