@@ -160,7 +160,7 @@ export const MEETING_TEMPLATES: MeetingTemplate[] = [
     key: "inventory",
     label: "Inventeringsintervju",
     description:
-      "Intervju om ett system eller en verksamhet: ägarskap, processer, information, integrationer och teknik.",
+      "Intervju om en applikation eller en verksamhet: ägarskap, processer, information, integrationer och teknik.",
     body: `## Intervjuad
 
 - Namn · Roll · Verksamhet

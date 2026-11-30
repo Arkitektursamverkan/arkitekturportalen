@@ -294,7 +294,7 @@ async def get_node_types():
                     {"target": "description", "label": "Description"},
                 ],
                 "suggested_attributes": [
-                    {"target": "attr:system", "label": "System"},
+                    {"target": "attr:system", "label": "Applikation"},
                     {"target": "attr:typ", "label": "Typ"},
                 ],
             },

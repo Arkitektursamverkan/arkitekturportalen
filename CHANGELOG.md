@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+- **Applikation i stället för system.** Hjälptexter och exempel säger nu *applikation* där det är en applikation som avses: förklaringarna av applikation och informationskälla, frågan för applikationslagret i målarkitekturen, riktningens platshållare under *Kopplingar* (*källapplikationen*, *målapplikationen*), lösningsskissens hjälptext, inställningen för anonym läsning, mötesmallen *Inventeringsintervju*, CSV-mallarnas exempelrader och plattformsimportens fältförslag för informationskälla. Exempelinnehållet i innehållspaketen (ordlista, principer, målarkitektur, arbetsgrupper) är ändrat på samma sätt – det påverkar bara den som läser in paketen på nytt. Rollnamnen *Systemägare*, *Systemförvaltare* och *Systemadministratör* är oförändrade, liksom fältnycklar, adresser och variabeln `{{system_name}}` i enkäter.
+
 ## 0.34.0 – 2026-11-27
 
 - **Servern har ett eget fält för beskrivningen.** Under *Teknik → Servrar* står **Beskrivning** nu som ett eget fält under serverns uppgifter, över hela bredden, och den som får ändra servern skriver direkt i det – texten sparas när fältet lämnas, och radbrytningar behålls. Förut visades beskrivningen bara som en grå rad under namnet när den fanns, och fylldes i via pennan. Det är samma beskrivning som förut (den som pennan, CSV-mallen och synkar använder); ingen migrering.

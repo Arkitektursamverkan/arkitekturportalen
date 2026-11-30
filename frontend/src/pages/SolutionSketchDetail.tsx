@@ -362,7 +362,7 @@ const SolutionSketchDetail: React.FC = () => {
                   fullWidth
                   value={answers.application?.vendor_strategy ?? ""}
                   onChange={(e) => setApplication({ vendor_strategy: e.target.value })}
-                  helperText='Köp av standardsystem, utbyggnad av befintlig plattform (t.ex. Microsoft 365), egenutveckling eller öppen källkod? "Best of breed" = bästa applikationen per område; "plattform" = samla flera funktioner i ett verktyg.'
+                  helperText='Köp av standardapplikation, utbyggnad av befintlig plattform (t.ex. Microsoft 365), egenutveckling eller öppen källkod? "Best of breed" = bästa applikationen per område; "plattform" = samla flera funktioner i ett verktyg.'
                 />
               </Field>
             </Stack>

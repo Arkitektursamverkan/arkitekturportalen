@@ -186,7 +186,7 @@
 - Applications (via HANDLES edges)
 - Information Sources with attribute: `classification`
 
-**Format:** Matrix — information objects as rows, applications as columns. Cell color = classification level. Heatmap style: red = highly classified data in many systems.
+**Format:** Matrix — information objects as rows, applications as columns. Cell color = classification level. Heatmap style: red = highly classified data in many applications.
 
 **Filters:** By classification level, by application, by department
 
@@ -282,7 +282,7 @@
 
 ### 5.1 Integration Map
 
-**Purpose:** Visualize all integrations between applications. The big picture of how systems talk to each other.
+**Purpose:** Visualize all integrations between applications. The big picture of how applications talk to each other.
 
 **Primary users:** Integration Architect, CTO, Developer
 
@@ -399,7 +399,7 @@
 
 ### 7.1 NIS2 Compliance Coverage Report
 
-**Purpose:** Map the organization's EA to NIS2 requirements. Show which critical processes and systems are covered by security measures, and where gaps exist.
+**Purpose:** Map the organization's EA to NIS2 requirements. Show which critical processes and applications are covered by security measures, and where gaps exist.
 
 **Primary users:** CISO, Compliance Officer, Risk Manager
 

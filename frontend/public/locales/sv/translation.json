@@ -99,9 +99,9 @@
     },
     "definitions": {
       "process": "En affärsprocess är en strukturerad uppsättning aktiviteter som producerar en specifik tjänst eller produkt för en viss kund eller marknad.",
-      "application": "En applikation är ett mjukvarusystem som stöder en eller flera affärsprocesser genom att tillhandahålla specifik funktionalitet.",
+      "application": "En applikation är en programvara som stöder en eller flera affärsprocesser genom att tillhandahålla specifik funktionalitet.",
       "informationObject": "Ett informationsobjekt är ett logiskt begrepp som representerar en typ av affärsdata — t.ex. en faktura, kundpost eller order.",
-      "informationSource": "En informationskälla är det fysiska eller logiska system som lagrar och ger åtkomst till informationsobjekt — t.ex. en databas eller modul.",
+      "informationSource": "En informationskälla är den plats, oftast en applikation, som lagrar och ger åtkomst till informationsobjekt — t.ex. en databas eller modul.",
       "technologyComponent": "En teknikkomponent är den underliggande infrastrukturen — servrar, molntjänster, databaser eller plattformar — som applikationer körs på.",
       "server": "En server är en enskild installation – fysisk, virtuell eller i molnet – som teknikkomponenter och applikationer körs på, t.ex. en larmserver.",
       "connection": "En koppling representerar en relation mellan två objekt — t.ex. att en applikation stöder en process eller körs på en teknikkomponent.",
@@ -160,7 +160,7 @@
       "application": {
         "question": "Hur",
         "describes": "Applikationer och tjänster som stödjer processerna och hanterar informationen.",
-        "answers": "Vilket systemstöd har vi, hur hänger det ihop och var överlappar det?"
+        "answers": "Vilka applikationer har vi, hur hänger de ihop och var överlappar de?"
       },
       "technology": {
         "question": "Med vad",
@@ -1072,7 +1072,7 @@
     },
     "manualObjects": {
       "title": "Manuellt tillagda objekt",
-      "description": "Visar objekt som lagts till direkt i {{appName}} och inte är synkade från en extern källa (SharePoint, 2C8 eller liknande). Används för att säkerställa att inga objekt saknas i ursprungssystemen.",
+      "description": "Visar objekt som lagts till direkt i {{appName}} och inte är synkade från en extern källa (SharePoint, 2C8 eller liknande). Används för att säkerställa att inga objekt saknas i källorna.",
       "addedAt": "Tillagt",
       "empty": "Inga manuellt tillagda objekt hittades.",
       "noMatch": "Inga objekt matchar sökningen."
@@ -1167,8 +1167,8 @@
       "TARGET_TO_SOURCE": "{{target}} skickar information till {{source}}"
     },
     "placeholder": {
-      "source": "källsystemet",
-      "target": "målsystemet"
+      "source": "källapplikationen",
+      "target": "målapplikationen"
     }
   },
   "sync": {

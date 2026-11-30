@@ -99,9 +99,9 @@
     },
     "definitions": {
       "process": "A business process is a structured set of activities or tasks that produces a specific service or product for a particular customer or market.",
-      "application": "An application is a software system that supports one or more business processes by providing specific functionality.",
+      "application": "An application is software that supports one or more business processes by providing specific functionality.",
       "informationObject": "An information object is a logical concept representing a type of business data — e.g. an invoice, customer record, or order.",
-      "informationSource": "An information source is the physical or logical system that stores and provides access to information objects — e.g. a database or module.",
+      "informationSource": "An information source is the place, usually an application, that stores and provides access to information objects — e.g. a database or module.",
       "technologyComponent": "A technology component is the underlying infrastructure — servers, cloud services, databases, or platforms — that applications run on.",
       "server": "A server is a single installation – physical, virtual or in the cloud – that technology components and applications run on, e.g. an alarm server.",
       "connection": "A connection represents a relationship between two objects — e.g. an application supporting a process or running on a technology component.",
@@ -160,7 +160,7 @@
       "application": {
         "question": "How",
         "describes": "Applications and services that support the processes and handle the information.",
-        "answers": "What system support do we have, how does it connect and where does it overlap?"
+        "answers": "Which applications do we have, how do they connect and where do they overlap?"
       },
       "technology": {
         "question": "With what",
@@ -1072,7 +1072,7 @@
     },
     "manualObjects": {
       "title": "Manually Added Objects",
-      "description": "Shows objects added directly in {{appName}} that are not synced from an external source (SharePoint, 2C8, etc.). Use this to ensure no objects are missing from source systems.",
+      "description": "Shows objects added directly in {{appName}} that are not synced from an external source (SharePoint, 2C8, etc.). Use this to ensure no objects are missing from the sources.",
       "addedAt": "Added",
       "empty": "No manually added objects found.",
       "noMatch": "No objects match the search."
@@ -1167,8 +1167,8 @@
       "TARGET_TO_SOURCE": "{{target}} sends information to {{source}}"
     },
     "placeholder": {
-      "source": "the source system",
-      "target": "the target system"
+      "source": "the source application",
+      "target": "the target application"
     }
   },
   "objectContent": {

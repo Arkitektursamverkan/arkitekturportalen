@@ -157,7 +157,7 @@ const OrgSettings: React.FC = () => {
               label="Läsning utan inloggning"
               value={form.anonymous_read}
               onChange={(e) => set("anonymous_read", e.target.value as Form["anonymous_read"])}
-              helperText="Om arkitekturobjekten kan läsas via API:t utan inloggning, till exempel av andra system. Anonyma anrop ser bara det som behörigheten Alla ger. Appen kräver alltid inloggning."
+              helperText="Om arkitekturobjekten kan läsas via API:t utan inloggning, till exempel av andra applikationer. Anonyma anrop ser bara det som behörigheten Alla ger. Appen kräver alltid inloggning."
               size="small"
               fullWidth
             >

@@ -87,7 +87,7 @@ ENTITY_CONFIGS: dict[str, EntityConfig] = {
         template_rows=[
             ["SAP S/4HANA", "ERP-system för ekonomi och logistik", "SAP", "ERP", "IT-avdelningen", "Ekonomichef", "I drift", "OnPrem", "Ekonomi", "Anna Andersson", "", "", ""],
             ["Workday", "HR och lönesystem", "Workday", "HCM", "HR-IT", "HR-chef", "I drift", "SaaS", "HR", "", "", "", ""],
-            ["Min applikation", "Beskriv systemet här", "Leverantör", "Kategori", "Systemägare", "Verksamhetsägare", "I drift", "Cloud", "", "", "", "", ""],
+            ["Min applikation", "Beskriv applikationen här", "Leverantör", "Kategori", "Systemägare", "Verksamhetsägare", "I drift", "Cloud", "", "", "", "", ""],
         ],
     ),
     "information-objects": EntityConfig(
@@ -111,7 +111,7 @@ ENTITY_CONFIGS: dict[str, EntityConfig] = {
         template_rows=[
             ["SAP FI-modul", "Finansmodul i SAP S/4HANA", "SAP S/4HANA", "Databas", "Intern"],
             ["Workday HR", "HR-data från Workday", "Workday", "API", "Konfidentiell"],
-            ["Min informationskälla", "Beskriv källan här", "System", "Typ", "Klassificering"],
+            ["Min informationskälla", "Beskriv källan här", "Applikation", "Typ", "Klassificering"],
         ],
     ),
     "tech-components": EntityConfig(

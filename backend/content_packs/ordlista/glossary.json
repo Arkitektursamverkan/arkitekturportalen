@@ -17,7 +17,7 @@
   },
   {
     "term": "Informationskälla",
-    "definition": "Den plats, oftast ett system, där en viss information lagras och förvaltas."
+    "definition": "Den plats, oftast en applikation, där en viss information lagras och förvaltas."
   },
   {
     "term": "Informationsobjekt",
@@ -25,7 +25,7 @@
   },
   {
     "term": "Integration",
-    "definition": "En överföring av information mellan två system."
+    "definition": "En överföring av information mellan två applikationer."
   },
   {
     "term": "Livscykel",
@@ -45,11 +45,11 @@
   },
   {
     "term": "Systemförvaltare",
-    "definition": "Den som leder det löpande arbetet med att förvalta och utveckla ett system."
+    "definition": "Den som leder det löpande arbetet med att förvalta och utveckla en applikation."
   },
   {
     "term": "Systemägare",
-    "definition": "Den som ansvarar för att ett system stödjer verksamheten och har mandat att besluta om det."
+    "definition": "Den som ansvarar för att en applikation stödjer verksamheten och har mandat att besluta om det."
   },
   {
     "term": "Teknisk komponent",
