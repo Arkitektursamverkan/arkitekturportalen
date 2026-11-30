@@ -51,6 +51,7 @@
     "reportLifecycle": "Livscykelstatus",
     "reportRisk": "Riskregister",
     "reportBIA": "Verksamhetspåverkan",
+    "reportOutage": "Avbrottssimulering",
     "reportNIS2": "NIS2-efterlevnad",
     "reportGDPR": "Behandlingsregister",
     "reportAuth": "Autentisering",
@@ -967,6 +968,59 @@
       "infoObjects": "informationsobjekt",
       "cascadeDepth": "kaskadled"
     },
+    "outage": {
+      "title": "Avbrottssimulering",
+      "description": "Vad slutar fungera om en teknikkomponent, en applikation, en server eller en informationskälla går ned? Välj vad som ligger nere och se vilka processer, applikationer och vilken information som dras med – de kritiska först.",
+      "pick": "Vad ligger nere?",
+      "pickHint": "Välj en eller flera. Adressen i webbläsaren går att dela – den öppnar samma simulering.",
+      "noOption": "Inget objekt matchar",
+      "withIntegrations": "Räkna med integrationer",
+      "onlyCritical": "Visa bara kritiska",
+      "noCriticalYet": "Inget objekt är markerat som kritiskt än. Öppna en process, applikation eller informationskälla och välj Markera som kritisk – då visar simuleringen vilka avbrott som slår mot det verksamheten inte klarar sig utan.",
+      "markedCritical": "Markerat som kritiskt:",
+      "rankingTitle": "Avbrotten som slår hårdast",
+      "rankingHint": "Vart och ett av objekten nedan, om just det går ned. Klicka på en rad för att simulera.",
+      "rankingEmpty": "Inget avbrott påverkar något annat – det saknas kopplingar att följa.",
+      "ifDown": "Om detta går ned",
+      "type": "Typ",
+      "criticalProcesses": "Kritiska processer",
+      "processes": "Processer",
+      "objects": "Objekt totalt",
+      "resultTitle": "Ligger nere: {{names}}",
+      "sumCriticalProcesses": "{{count}} av {{total}} kritiska processer",
+      "nothing": "Inget annat påverkas enligt kopplingarna i portalen. Saknas en koppling – till exempel att en applikation körs på teknikkomponenten – syns beroendet inte här.",
+      "noCriticalHit": "Inget kritiskt objekt påverkas.",
+      "impact": "Påverkan",
+      "why": "Därför",
+      "down": "Fungerar inte",
+      "degraded": "Kan störas",
+      "method": "Så räknas det: det som körs på, stöds av eller ligger i något som är nere fungerar inte. En applikation som tar emot information över en integration från något som är nere kan störas, liksom processerna den stödjer – integrationer följs ett steg. Ett informationsobjekt räknas som berört men drar inte med sig mer, eftersom informationen oftast finns på flera ställen. Simuleringen bygger helt på kopplingarna i portalen och blir inte bättre än de är.",
+      "heading": {
+        "Process": "Processer",
+        "Application": "Applikationer",
+        "InformationSource": "Informationskällor",
+        "InformationObject": "Informationsobjekt",
+        "TechnologyComponent": "Teknikkomponenter",
+        "ServerService": "Servertjänster",
+        "Server": "Servrar"
+      },
+      "count": {
+        "Process_one": "{{count}} process",
+        "Process_other": "{{count}} processer",
+        "Application_one": "{{count}} applikation",
+        "Application_other": "{{count}} applikationer",
+        "InformationSource_one": "{{count}} informationskälla",
+        "InformationSource_other": "{{count}} informationskällor",
+        "InformationObject_one": "{{count}} informationsobjekt",
+        "InformationObject_other": "{{count}} informationsobjekt",
+        "TechnologyComponent_one": "{{count}} teknikkomponent",
+        "TechnologyComponent_other": "{{count}} teknikkomponenter",
+        "ServerService_one": "{{count}} servertjänst",
+        "ServerService_other": "{{count}} servertjänster",
+        "Server_one": "{{count}} server",
+        "Server_other": "{{count}} servrar"
+      }
+    },
     "nis2": {
       "title": "NIS2-efterlevnadsrapport",
       "description": "Kartlägg kritiska processer och applikationer mot NIS2-krav. Identifiera luckor i säkerhetsåtgärder.",
@@ -1522,5 +1576,11 @@
     "confirmDeclineTitle_other": "Avstå {{count}} förslag?",
     "confirmConnectBody": "Alla öppna förslag som visas under ”{{group}}” kopplas. Varje koppling går att ta bort på objektet efteråt.",
     "confirmDeclineBody": "Alla öppna förslag som visas under ”{{group}}” läggs åt sidan. Det går att ångra per rad."
+  },
+  "critical": {
+    "label": "Kritisk",
+    "mark": "Markera som kritisk",
+    "unmark": "Ta bort markeringen kritisk",
+    "help": "Kritiskt är det verksamheten inte klarar sig utan. Avbrottssimuleringen lyfter fram de kritiska objekten."
   }
 }

@@ -75,6 +75,7 @@ async def _restore(repo: GraphRepository, data: dict[str, Any]) -> dict[str, Any
                 archived=False,
                 admin_hidden=node_data.get("admin_hidden", False),
                 is_structure=node_data.get("is_structure", False),
+                is_critical=node_data.get("is_critical", False),
             ))
             id_map[str(current.id)] = str(current.id)
             nodes_kept += 1
@@ -87,6 +88,8 @@ async def _restore(repo: GraphRepository, data: dict[str, Any]) -> dict[str, Any
             external_id=node_data.get("external_id"),
             attributes=node_data.get("attributes", {}),
         ))
+        if node_data.get("is_critical"):
+            await repo.update_node(created.id, NodeUpdate(is_critical=True))
         id_map[str(node_data["id"])] = str(created.id)
         nodes_created += 1
 

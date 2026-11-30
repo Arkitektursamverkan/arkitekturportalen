@@ -36,6 +36,8 @@ export interface GraphNode {
   archived: boolean;
   admin_hidden?: boolean;
   is_structure?: boolean;
+  /** Marked by hand: the business cannot do without it. */
+  is_critical?: boolean;
   attributes: Record<string, unknown>;
 }
 

@@ -15,6 +15,8 @@ import SaveIcon from "@mui/icons-material/Save";
 import CancelIcon from "@mui/icons-material/Close";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import ReplyIcon from "@mui/icons-material/Reply";
+import ReportIcon from "@mui/icons-material/Report";
+import ReportOutlinedIcon from "@mui/icons-material/ReportOutlined";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSnackbar } from "notistack";
@@ -27,7 +29,7 @@ import IntegrationDirectionSelect from "./IntegrationDirectionSelect";
 import { useGraphStore } from "@/store/graphStore";
 import { useClearSelectionOnNavigate } from "@/store/useClearSelectionOnNavigate";
 import { useRoleStore } from "@/store/roleStore";
-import { useUpdateNode, useUpdateNodeFields, useDeleteNode, useNodes as useAllNodes } from "@/api/nodes";
+import { useNode, useUpdateNode, useUpdateNodeFields, useDeleteNode, useNodes as useAllNodes } from "@/api/nodes";
 import { useFieldLabel } from "@/api/orgSettings";
 import { useDeleteEdge, useEdges, useUpdateEdgeFields, useUpdateEdgeNote, useUpdateEdgeDirection } from "@/api/edges";
 import { useNodeFlags, useCreateFlag, useDeleteFlag, useRespondToFlag } from "@/api/flags";
@@ -39,6 +41,7 @@ import LinkIcon from "@mui/icons-material/Link";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
 import { useNodeContentSummary, useNodeDocuments, useNodeNotes } from "@/api/nodeContent";
 import { useNodePermissions } from "@/api/access";
+import { canBeCritical } from "@/utils/outageSimulation";
 
 const PANEL_WIDTH = 320;
 
@@ -252,6 +255,9 @@ const NodeDetail: React.FC<NodeDetailProps> = ({ node, navigate, t, isAdmin, isE
   const { data: allEdges = [] } = useEdges();
   const { data: allProcesses = [] } = useAllNodes({ node_type: "Process" });
   const connectionCount = allEdges.filter((e) => e.source_id === node.id || e.target_id === node.id).length;
+  // The graph views hand over a node without the flag; the object itself has it.
+  const { data: freshNode } = useNode(canBeCritical(node.type) ? node.id : undefined);
+  const isCritical = Boolean(freshNode?.is_critical ?? node.is_critical);
   const { data: flags = [] } = useNodeFlags(node.id);
   const [name, setName] = useState(node.name);
   const [description, setDescription] = useState(node.description ?? "");
@@ -355,10 +361,23 @@ const NodeDetail: React.FC<NodeDetailProps> = ({ node, navigate, t, isAdmin, isE
 
   return (
     <Box>
-      <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 1 }}>
+      <Stack direction="row" spacing={0.5} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap", mb: 1 }}>
         <Box sx={{ width: 14, height: 14, borderRadius: "50%", bgcolor: NODE_COLORS[node.type] }} />
         <Chip label={t(`nodeTypes.${node.type}`)} size="small" />
         <Box sx={{ flex: 1 }} />
+        {isEditor && !editable && canBeCritical(node.type) && (
+          <Tooltip title={isCritical ? t("critical.unmark") : t("critical.mark")}>
+            <IconButton
+              size="small" color={isCritical ? "error" : "default"}
+              aria-label={isCritical ? t("critical.unmark") : t("critical.mark")}
+              aria-pressed={isCritical}
+              disabled={updateNode.isPending}
+              onClick={() => updateNode.mutate({ id: node.id, is_critical: !isCritical })}
+            >
+              {isCritical ? <ReportIcon fontSize="small" /> : <ReportOutlinedIcon fontSize="small" />}
+            </IconButton>
+          </Tooltip>
+        )}
         {!editable && (
           <Tooltip title="Föreslå ändring">
             <IconButton size="small" color="primary" onClick={() => setProposing(true)} aria-label="Föreslå ändring">
@@ -411,6 +430,11 @@ const NodeDetail: React.FC<NodeDetailProps> = ({ node, navigate, t, isAdmin, isE
         <Box sx={{ mb: 0.5 }}>
           <ProposedValue proposals={pendingByField.get("name")} current={node.name} fontSize={16} fontWeight={700} />
         </Box>
+      )}
+      {isCritical && (
+        <Tooltip title={t("critical.help")}>
+          <Chip label={t("critical.label")} color="error" size="small" sx={{ mb: 1 }} />
+        </Tooltip>
       )}
 
       {editable ? (

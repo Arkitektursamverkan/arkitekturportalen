@@ -12,6 +12,7 @@ import ListAltIcon from "@mui/icons-material/ListAlt";
 import MemoryIcon from "@mui/icons-material/Memory";
 import OutlinedFlagIcon from "@mui/icons-material/OutlinedFlag";
 import PeopleIcon from "@mui/icons-material/People";
+import PowerOffIcon from "@mui/icons-material/PowerOff";
 import TimelineIcon from "@mui/icons-material/Timeline";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 
@@ -61,6 +62,7 @@ export const REPORT_CATALOG: ReportMeta[] = [
   meta("lifecycle", "nav.reportLifecycle", "lifecycle", <HistoryIcon />),
   meta("risk", "nav.reportRisk", "risk", <WarningAmberIcon />),
   meta("bia", "nav.reportBIA", "bia", <AssessmentIcon />),
+  meta("outage", "nav.reportOutage", "outage", <PowerOffIcon />),
   meta("nis2", "nav.reportNIS2", "nis2", <WarningAmberIcon />),
   meta("gdpr", "nav.reportGDPR", "gdpr", <ListAltIcon />),
   meta("auth", "nav.reportAuth", "auth", <PeopleIcon />),
