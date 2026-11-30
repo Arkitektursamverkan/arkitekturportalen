@@ -34,6 +34,17 @@ before(async () => {
     if (p === "/search") return skicka(200, Object.values(NODER));
     if (p === "/nodes") return skicka(200, Object.values(NODER).filter((n) => n.type === url.searchParams.get("node_type")));
     if (p === "/glossary") return skicka(200, [{ id: "1", term: "Applikation", definition: "Programvara." }, { id: "2", term: "Process", definition: "Aktiviteter." }]);
+    const BILDER = [
+      { id: "ap-1-1-fakturera", name: "1.1 Fakturera", familj: "affarsprocess", prefix: "1.1", status: "fastslagen", beteckning: "2.0", ea_nod_id: A, beskrivning: "1.1 Fakturera", ursprung: { system: "2C8", automatisk: true } },
+      { id: "sk-miljo", name: "Miljön", familj: "systemskiss", ea_nod_id: B, beskrivning: "Servrarna" },
+    ];
+    if (p === "/arkflows") return skicka(200, { flows: BILDER });
+    if (p === "/arkflows/ap-1-1-fakturera") return skicka(200, { ...BILDER[0], _intern: "x", scen: {
+      revision: { ändradAv: "Anna", klassning: { namn: "Intern" } },
+      noder: [{ id: "a", typ: "aktivitet", etikett: "Skicka faktura", x: 2, y: 0 }, { id: "v", typ: "vo", etikett: "Underlag", x: 1, y: 0 }, { id: "r", typ: "roll", etikett: "Ekonom", x: 2, y: -1 }],
+      kanter: [{ id: "k1", typ: "flode", källa: "v", mål: "a" }, { id: "k2", typ: "huki", källa: "r", mål: "a", markör: "ap-arrow-huki-U" }] } });
+    if (p === "/arkflows/sk-miljo") return skicka(200, { ...BILDER[1], scen: { lager: [{ namn: "Servrar", bakgrund: "<text>SRV-01</text>" }, { namn: "Nät", bakgrund: "<text>DMZ</text>" }] } });
+    if (p.startsWith("/arkflows/")) return skicka(404, { detail: "No such flowchart" });
     if (p === "/edges") {
       if (url.searchParams.get("source_id") === A) return skicka(200, [
         { id: "e1", source_id: A, target_id: B, type: "RUNS_ON", attributes: { x_not: "kluster" } },
@@ -91,10 +102,10 @@ test("bara POST, bara tillåtna ursprung, och rimliga fel för trasiga anrop", a
   assert.deepEqual(Object.keys(await (await fetch(bas + "/health")).json()), ["status", "version"]);
 });
 
-test("verktygen är sex, alla märkta som läsande", async () => {
+test("verktygen är åtta, alla märkta som läsande", async () => {
   const k = await klient();
   const { tools } = await k.listTools();
-  assert.deepEqual(tools.map((t) => t.name).sort(), ["beskriv_modellen", "lista_objekt", "sok_objekt", "sok_ordlista", "visa_kopplingar", "visa_objekt"]);
+  assert.deepEqual(tools.map((t) => t.name).sort(), ["beskriv_modellen", "lista_objekt", "lista_processbilder", "sok_objekt", "sok_ordlista", "visa_kopplingar", "visa_objekt", "visa_processbild"]);
   for (const t of tools) assert.equal(t.annotations?.readOnlyHint, true, t.name);
   await k.close();
 });
@@ -181,11 +192,44 @@ test("sok_ordlista söker i term och definition", async () => {
   await k.close();
 });
 
+test("lista_processbilder sållar på text, slag och objekt", async () => {
+  const k = await klient();
+  const alla = (await kör(k, "lista_processbilder")).data;
+  assert.equal(alla.antal, 2);
+  assert.deepEqual(alla.bilder[0], { id: "ap-1-1-fakturera", namn: "1.1 Fakturera", slag: "Affärsprocess", nummer: "1.1", status: "fastslagen", version: "2.0", publicerad_på_objekt: A, kommer_från: "2C8" });
+  assert.deepEqual((await kör(k, "lista_processbilder", { text: "1.1" })).data.bilder.map((b) => b.id), ["ap-1-1-fakturera"]);
+  assert.deepEqual((await kör(k, "lista_processbilder", { slag: "systemskiss" })).data.bilder.map((b) => [b.id, b.slag, b.beskrivning]), [["sk-miljo", "Systemskiss", "Servrarna"]]);
+  assert.deepEqual((await kör(k, "lista_processbilder", { objekt_id: B })).data.bilder.map((b) => b.id), ["sk-miljo"]);
+  await k.close();
+});
+
+test("visa_processbild ger processen som steg och skissen som lager", async () => {
+  const k = await klient();
+  const p = (await kör(k, "visa_processbild", { id: "ap-1-1-fakturera" })).data;
+  assert.equal(p.klassning, "Intern");
+  assert.equal(p.ändrad_av, "Anna");
+  assert.equal(p._intern, undefined);
+  assert.deepEqual(p.steg, [
+    { steg: 1, typ: "Verksamhetsobjekt", text: "Underlag", går_till: [{ steg: 2, text: "Skicka faktura" }] },
+    { steg: 2, typ: "Aktivitet", text: "Skicka faktura", roller: [{ namn: "Ekonom", ansvar: "Utför" }] },
+  ]);
+  const s = (await kör(k, "visa_processbild", { id: "sk-miljo" })).data;
+  assert.deepEqual(s.lager, [{ namn: "Servrar", antal_texter: 1 }, { namn: "Nät", antal_texter: 1 }]);
+  assert.deepEqual((await kör(k, "visa_processbild", { id: "sk-miljo", lager: "Nät" })).data.texter, ["DMZ"]);
+  const fel = await kör(k, "visa_processbild", { id: "sk-miljo", lager: "Moln" });
+  assert.equal(fel.fel, true);
+  assert.match(fel.data, /Lagren är: Servrar; Nät/);
+  assert.match((await kör(k, "visa_processbild", { id: "ap-finns-inte" })).data, /Finns inte/);
+  await k.close();
+});
+
 test("ogiltiga argument avvisas innan portalen anropas", async () => {
   const k = await klient();
   anrop.length = 0;
   const r = await k.callTool({ name: "visa_objekt", arguments: { id: "../../users" } }).catch((fel) => ({ isError: true, fel }));
   assert.equal(r.isError, true);
+  const b = await k.callTool({ name: "visa_processbild", arguments: { id: "../nodes" } }).catch((fel) => ({ isError: true, fel }));
+  assert.equal(b.isError, true);
   assert.equal(anrop.length, 0);
   await k.close();
 });
