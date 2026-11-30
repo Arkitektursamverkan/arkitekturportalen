@@ -140,3 +140,52 @@ Arkitekten), så att samma regler gäller överallt.
 - ✅ Dependabot föreslår uppdateringar av beroenden och avbilder varje vecka.
 - Skyddad `main` med krav på granskning och grön CI: kräver GitHub Team (eller
   publika repon) – tills dess gäller regeln i `CONTRIBUTING.md`.
+
+### 8. AI-assistenter genom MCP
+
+Medarbetare ska kunna arbeta med portalens innehåll genom en AI-assistent –
+i första hand Microsoft 365 Copilot – på samma villkor som i webben: fråga,
+läsa in material (också ur en fil som inte följer CSV-mallen) och göra
+ändringar. Assistenten tolkar och föreslår; portalen avgör vad som är
+giltigt och tillåtet. Vägen dit är en MCP-server (Model Context Protocol),
+som också fungerar för andra assistenter.
+
+Principer:
+
+- Servern har ingen egen behörighet. Personens inloggning (Entra ID) följer
+  med till API:t, så assistenten ser och får göra det personen får.
+- Verktygen ligger på verksamhetsnivå (sök applikation, visa kopplingar,
+  läs in) – ingen rå åtkomst till databasen.
+- Allt som skriver förhandsgranskas och bekräftas av personen innan något
+  sparas.
+
+Steg:
+
+1. ✅ MCP-server med läsverktyg (`mcp-server/`): beskriva modellen, söka och
+   lista objekt, visa ett objekt och dess kopplingar, slå i ordlistan.
+   Prövad med SDK:ns klient och i lokalt läge mot en riktig portal.
+2. Importverktyg med provläge: assistenten formar om materialet, portalen
+   svarar vad som skulle skapas, ändras och inte matchar, och först efter
+   bekräftelse sparas något. Hela mängden i ett anrop.
+3. Riktade ändringar: skapa och ändra objekt och kopplingar, ett verktyg i
+   taget.
+4. Arkitekten och Integrationsplattformen som fler verktyg. Plattformen har
+   redan en egen MCP-server för en lokal agent med administratörsnyckeln; den
+   behöver samma modell med personens inloggning.
+5. Koppling till Microsoft 365 Copilot: app-registrering i Entra ID för
+   MCP-servern, en agent i Copilot med instruktioner om informationsmodellen,
+   och licens för Copilot eller Copilot Studio.
+6. Paketering: MCP-servern som avbild och i driftrepots compose-filer.
+
+Vad som väntar på vad:
+
+- Steg 2–4 kan byggas och prövas utan att något öppnas utåt, med en
+  assistent som kör inne i nätet (lokalt läge).
+- Steg 5 kräver att MCP-servern nås utifrån: Copilot kör i Microsofts moln.
+  Det kräver i sin tur en omvänd proxy med TLS framför servern och ett beslut
+  om vilka AI-tjänster som får ta emot portalens innehåll.
+- Inloggningen genom Entra ID från en riktig assistent är inte prövad och
+  bör prövas först av allt när servern nås utifrån.
+
+Läget: steg 1 är klart. Arbetet är pausat i väntan på en server som nås
+utifrån (beslut 2026-11-30).
