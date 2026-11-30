@@ -65,6 +65,7 @@ const ReportHosting = lazy(() => import("@/pages/reports/ReportHosting"));
 const ReportLifecycle = lazy(() => import("@/pages/reports/ReportLifecycle"));
 const ReportRisk = lazy(() => import("@/pages/reports/ReportRisk"));
 const ReportBIA = lazy(() => import("@/pages/reports/ReportBIA"));
+const ReportOutage = lazy(() => import("@/pages/reports/ReportOutage"));
 const ReportNIS2 = lazy(() => import("@/pages/reports/ReportNIS2"));
 const ReportGDPR = lazy(() => import("@/pages/reports/ReportGDPR"));
 const ReportAuth = lazy(() => import("@/pages/reports/ReportAuth"));
@@ -186,6 +187,7 @@ const AppRouter: React.FC = () => (
         <Route path="/reports/lifecycle" element={<ReportLifecycle />} />
         <Route path="/reports/risk" element={<ReportRisk />} />
         <Route path="/reports/bia" element={<ReportBIA />} />
+        <Route path="/reports/outage" element={<ReportOutage />} />
         <Route path="/reports/nis2" element={<ReportNIS2 />} />
         <Route path="/reports/gdpr" element={<ReportGDPR />} />
         <Route path="/reports/auth" element={<ReportAuth />} />

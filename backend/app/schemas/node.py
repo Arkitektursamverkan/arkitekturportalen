@@ -32,6 +32,7 @@ class NodeUpdate(BaseModel):
     archived: bool | None = None
     admin_hidden: bool | None = None
     is_structure: bool | None = None
+    is_critical: bool | None = None
 
 
 class NodeRead(BaseModel):
@@ -44,6 +45,7 @@ class NodeRead(BaseModel):
     archived: bool
     admin_hidden: bool = False
     is_structure: bool = False
+    is_critical: bool = False
     attributes: dict[str, Any]
     last_synced_at: datetime | None = None
     created_at: datetime

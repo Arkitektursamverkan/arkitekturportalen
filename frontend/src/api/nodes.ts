@@ -41,7 +41,7 @@ export function useCreateNode() {
 export function useUpdateNode() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, ...payload }: { id: string; name?: string; description?: string | null; attributes?: Record<string, unknown>; archived?: boolean; admin_hidden?: boolean; is_structure?: boolean }) =>
+    mutationFn: ({ id, ...payload }: { id: string; name?: string; description?: string | null; attributes?: Record<string, unknown>; archived?: boolean; admin_hidden?: boolean; is_structure?: boolean; is_critical?: boolean }) =>
       apiClient.patch<NodeRead>(`/nodes/${id}`, payload).then((r) => r.data),
     onSuccess: () => qc.invalidateQueries({ queryKey: nodeKeys.all }),
   });

@@ -51,6 +51,7 @@
     "reportLifecycle": "Lifecycle Status",
     "reportRisk": "Risk Register",
     "reportBIA": "Business Impact",
+    "reportOutage": "Outage Simulation",
     "reportNIS2": "NIS2 Compliance",
     "reportGDPR": "Processing Register",
     "reportAuth": "Authentication",
@@ -967,6 +968,59 @@
       "infoObjects": "information objects",
       "cascadeDepth": "cascade levels"
     },
+    "outage": {
+      "title": "Outage Simulation",
+      "description": "What stops working if a technology component, an application, a server or an information source goes down? Choose what is down and see which processes, applications and information go with it – the critical ones first.",
+      "pick": "What is down?",
+      "pickHint": "Choose one or more. The address in the browser can be shared – it opens the same simulation.",
+      "noOption": "No object matches",
+      "withIntegrations": "Include integrations",
+      "onlyCritical": "Show only critical",
+      "noCriticalYet": "No object is marked as critical yet. Open a process, an application or an information source and choose Mark as critical – the simulation then shows which outages hit what the business cannot do without.",
+      "markedCritical": "Marked as critical:",
+      "rankingTitle": "The outages that hit hardest",
+      "rankingHint": "Each of the objects below, if that one goes down. Click a row to simulate.",
+      "rankingEmpty": "No outage affects anything else – there are no connections to follow.",
+      "ifDown": "If this goes down",
+      "type": "Type",
+      "criticalProcesses": "Critical processes",
+      "processes": "Processes",
+      "objects": "Objects in total",
+      "resultTitle": "Down: {{names}}",
+      "sumCriticalProcesses": "{{count}} of {{total}} critical processes",
+      "nothing": "Nothing else is affected according to the connections in the portal. If a connection is missing – for instance that an application runs on the technology component – the dependency does not show here.",
+      "noCriticalHit": "No critical object is affected.",
+      "impact": "Impact",
+      "why": "Because of",
+      "down": "Not working",
+      "degraded": "May be disturbed",
+      "method": "How it is worked out: what runs on, is supported by or lives in something that is down does not work. An application that receives information over an integration from something that is down may be disturbed, and so may the processes it supports – integrations are followed one step. An information object counts as affected but takes nothing more with it, since the information usually lives in several places. The simulation rests entirely on the connections in the portal and is no better than they are.",
+      "heading": {
+        "Process": "Processes",
+        "Application": "Applications",
+        "InformationSource": "Information sources",
+        "InformationObject": "Information objects",
+        "TechnologyComponent": "Technology components",
+        "ServerService": "Server services",
+        "Server": "Servers"
+      },
+      "count": {
+        "Process_one": "{{count}} process",
+        "Process_other": "{{count}} processes",
+        "Application_one": "{{count}} application",
+        "Application_other": "{{count}} applications",
+        "InformationSource_one": "{{count}} information source",
+        "InformationSource_other": "{{count}} information sources",
+        "InformationObject_one": "{{count}} information object",
+        "InformationObject_other": "{{count}} information objects",
+        "TechnologyComponent_one": "{{count}} technology component",
+        "TechnologyComponent_other": "{{count}} technology components",
+        "ServerService_one": "{{count}} server service",
+        "ServerService_other": "{{count}} server services",
+        "Server_one": "{{count}} server",
+        "Server_other": "{{count}} servers"
+      }
+    },
     "nis2": {
       "title": "NIS2 Compliance Coverage",
       "description": "Map critical processes and applications to NIS2 requirements. Identify gaps in security measures.",
@@ -1513,5 +1567,11 @@
     "confirmDeclineTitle_other": "Decline {{count}} suggestions?",
     "confirmConnectBody": "Every open suggestion shown under “{{group}}” is connected. Each connection can be removed on the object afterwards.",
     "confirmDeclineBody": "Every open suggestion shown under “{{group}}” is put aside. It can be undone per row."
+  },
+  "critical": {
+    "label": "Critical",
+    "mark": "Mark as critical",
+    "unmark": "Remove the critical mark",
+    "help": "Critical is what the business cannot do without. The outage simulation highlights the critical objects."
   }
 }

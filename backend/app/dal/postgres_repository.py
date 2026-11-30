@@ -106,6 +106,7 @@ def _node_to_read(n: NodeORM) -> NodeRead:
         archived=n.archived,
         admin_hidden=getattr(n, "admin_hidden", False),
         is_structure=getattr(n, "is_structure", False),
+        is_critical=bool(getattr(n, "is_critical", False)),
         attributes=n.attributes or {},
         last_synced_at=n.last_synced_at,
         created_at=n.created_at,
@@ -156,6 +157,8 @@ def _node_snapshot(n: NodeORM) -> dict[str, Any]:
         "external_source": n.external_source,
         "external_id": n.external_id,
         "archived": n.archived,
+        # So that marking an object critical leaves a trace in the audit log.
+        "is_critical": bool(n.is_critical),
         "attributes": n.attributes or {},
     }
 
