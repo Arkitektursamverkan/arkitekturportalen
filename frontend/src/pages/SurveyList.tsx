@@ -126,7 +126,7 @@ const SurveyList: React.FC = () => {
         <Box>
           <Typography variant="h4" sx={{ fontWeight: 700 }}>Enkäter</Typography>
           <Typography variant="body2" sx={{ color: "text.secondary" }}>
-            Skapa och skicka ut enkäter till t.ex. systemförvaltare — svaren kan sedan granskas och användas som underlag för nya integrationer.
+            Skapa och skicka ut enkäter till t.ex. applikationsförvaltare — svaren kan sedan granskas och användas som underlag för nya integrationer.
           </Typography>
         </Box>
         <Button startIcon={<AddIcon />} variant="contained" onClick={() => setOpenNew(true)}>

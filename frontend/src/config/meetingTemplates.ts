@@ -182,7 +182,7 @@ export const MEETING_TEMPLATES: MeetingTemplate[] = [
 
 ## Applikation
 
-- Systemägare och systemförvaltare:
+- Applikationsägare och applikationsförvaltare:
 - Leverantör och avtal:
 - Livscykel (nytt · förvaltas · avvecklas):
 

@@ -148,6 +148,19 @@ def test_importen_laser_alla_stavningar_av_rubriken():
     assert rows[0]["application_owner"] == ""
 
 
+def test_importen_laser_rollernas_visade_namn():
+    """Rollerna visas som Applikationsägare, Applikationsförvaltare och
+    Applikationsadministratör; en fil får ha de rubrikerna utan namnbyte."""
+    cfg = ENTITY_CONFIGS["applications"]
+    fil = "name;Applikationsägare;applikationsförvaltare;Applikationsadministratör\nA;Anna;Bo;Cia\n"
+    rows, errors = _parse_csv(fil.encode(), cfg, {})
+    assert errors == []
+    assert (rows[0]["application_owner"], rows[0]["systemförvaltare"], rows[0]["systemadministratör"]) == ("Anna", "Bo", "Cia")
+    # Ett eget namn går före: heter ett annat fält Applikationsägare är det dit värdet går.
+    rows, _ = _parse_csv("name;Applikationsägare\nA;Anna\n".encode(), cfg, {"systemförvaltare": "Applikationsägare"})
+    assert rows[0]["systemförvaltare"] == "Anna" and rows[0]["application_owner"] == ""
+
+
 async def test_ifylld_mall_hamnar_i_panelens_falt(client, repo, api_headers):
     await _spara(client, api_headers, {"Application": {"systemägare": "Avtalsägare", "status": "Läge"}})
     mall = (await client.get("/api/v1/import/csv/template/applications", headers=api_headers)).text

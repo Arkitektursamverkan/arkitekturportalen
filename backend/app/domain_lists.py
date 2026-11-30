@@ -20,7 +20,7 @@ otherwise replaces an object's attributes, knows what to leave alone
 (`keep_own`).
 
 And an admin can give the fields the object types already have names of their
-own (`field_labels`): "Systemägare" becomes "Avtalsägare". Only the name shown
+own (`field_labels`): "Applikationsägare" becomes "Avtalsägare". Only the name shown
 changes – the value stays under the same attribute key, so reports, syncs and
 earlier imports go on working. The CSV templates carry the new name as the
 column heading and the import reads it back (app/api/v1/csv_import.py).

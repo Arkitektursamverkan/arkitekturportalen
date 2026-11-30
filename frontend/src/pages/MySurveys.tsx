@@ -161,7 +161,7 @@ const MySurveys: React.FC = () => {
       <Typography variant="h4" gutterBottom sx={{ fontWeight: 700 }}>Mina enkäter</Typography>
       <Typography variant="body1" sx={{ color: "text.secondary", mb: 3, maxWidth: 640 }}>
         Välkommen. Här samlas enkäter som är ställda till dig — till exempel i din roll som
-        systemförvaltare eller systemägare. Dina svar hjälper oss att hålla bilden av
+        applikationsförvaltare eller applikationsägare. Dina svar hjälper oss att hålla bilden av
         organisationens IT-landskap aktuell.
       </Typography>
 

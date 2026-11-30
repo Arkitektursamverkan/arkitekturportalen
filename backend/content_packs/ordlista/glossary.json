@@ -4,6 +4,14 @@
     "definition": "Programvara som stödjer en eller flera verksamhetsprocesser, t.ex. ett ekonomisystem."
   },
   {
+    "term": "Applikationsförvaltare",
+    "definition": "Den som leder det löpande arbetet med att förvalta och utveckla en applikation."
+  },
+  {
+    "term": "Applikationsägare",
+    "definition": "Den som ansvarar för att en applikation stödjer verksamheten och har mandat att besluta om det."
+  },
+  {
     "term": "Arkitekturprincip",
     "definition": "Ett beslutat förhållningssätt som vägleder val och beslut om verksamhet, information och IT."
   },
@@ -42,14 +50,6 @@
   {
     "term": "Process",
     "definition": "En återkommande serie aktiviteter som skapar ett värde för någon."
-  },
-  {
-    "term": "Systemförvaltare",
-    "definition": "Den som leder det löpande arbetet med att förvalta och utveckla en applikation."
-  },
-  {
-    "term": "Systemägare",
-    "definition": "Den som ansvarar för att en applikation stödjer verksamheten och har mandat att besluta om det."
   },
   {
     "term": "Teknisk komponent",
