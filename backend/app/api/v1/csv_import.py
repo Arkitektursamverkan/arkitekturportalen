@@ -73,7 +73,7 @@ ENTITY_CONFIGS: dict[str, EntityConfig] = {
             "name", "description", "vendor", "category", "application_owner", "business_owner", "lifecycle_stage", "hosting",
             "avdelning", "systemförvaltare", "systemadministratör", "planerad_driftstart", "planerad_avveckling",
         ],
-        # The owner, the stage and the hosting are the panel's Systemägare,
+        # The owner, the stage and the hosting are the panel's Applikationsägare,
         # Status and Driftform – the fields the reports read.
         attr_map={
             "vendor": "leverantör", "category": "kategori", "application_owner": "systemägare",
@@ -87,7 +87,7 @@ ENTITY_CONFIGS: dict[str, EntityConfig] = {
         template_rows=[
             ["SAP S/4HANA", "ERP-system för ekonomi och logistik", "SAP", "ERP", "IT-avdelningen", "Ekonomichef", "I drift", "OnPrem", "Ekonomi", "Anna Andersson", "", "", ""],
             ["Workday", "HR och lönesystem", "Workday", "HCM", "HR-IT", "HR-chef", "I drift", "SaaS", "HR", "", "", "", ""],
-            ["Min applikation", "Beskriv applikationen här", "Leverantör", "Kategori", "Systemägare", "Verksamhetsägare", "I drift", "Cloud", "", "", "", "", ""],
+            ["Min applikation", "Beskriv applikationen här", "Leverantör", "Kategori", "Applikationsägare", "Verksamhetsägare", "I drift", "Cloud", "", "", "", "", ""],
         ],
     ),
     "information-objects": EntityConfig(
@@ -162,6 +162,16 @@ def _get_config(entity: str) -> EntityConfig:
 
 # ── Column headings ────────────────────────────────────────────────────────────
 
+# The names the roles on an application are shown under. The attribute keys
+# keep their older names (systemägare …), and so do the technical column
+# headings – a file may use either.
+_ROLE_NAMES = {
+    "systemägare": "applikationsägare",
+    "systemförvaltare": "applikationsförvaltare",
+    "systemadministratör": "applikationsadministratör",
+}
+
+
 def _norm(heading: str) -> str:
     return " ".join(heading.split()).lower()
 
@@ -186,6 +196,9 @@ def _aliases(cfg: EntityConfig, labels: dict[str, str], reserved: frozenset[str]
     for col, attr in cfg.attr_map.items():
         if labels.get(attr):
             out.setdefault(_norm(labels[attr]), col)
+    for col, attr in cfg.attr_map.items():
+        if attr in _ROLE_NAMES:
+            out.setdefault(_ROLE_NAMES[attr], col)
     return {k: v for k, v in out.items() if k not in reserved or k == v}
 
 

@@ -134,7 +134,7 @@ const UserManagement: React.FC = () => {
         </Stack>
       </Stack>
       <Typography variant="body2" sx={{ color: "text.secondary", mb: 3 }}>
-        Lista över personer som loggat in i appen, konton som förberetts från systemrollerna,
+        Lista över personer som loggat in i appen, konton som förberetts från applikationsrollerna,
         samt lokala konton som skapats här.
         Välj roll i menyn: Användare (läsa), Superanvändare (skapa/redigera objekt och kopplingar),
         eller Administratör (alla rättigheter). Den sista administratören kan inte degraderas.

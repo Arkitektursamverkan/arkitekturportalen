@@ -1,7 +1,7 @@
 /**
  * Who holds which role on which object – the arithmetic behind the person
  * search in the owner overview. Roles are plain attributes on the objects
- * (system owner, system manager …), so a person is whoever is named in one.
+ * (application owner, application manager …), so a person is whoever is named in one.
  */
 
 /** The attributes that name a person (or a group) responsible for the object. */

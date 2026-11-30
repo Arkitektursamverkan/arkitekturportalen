@@ -122,10 +122,10 @@ const ProvisionUsersDialog: React.FC<Props> = ({ open, onClose }) => {
 
   return (
     <Dialog open={open} onClose={handleClose} fullWidth maxWidth="lg">
-      <DialogTitle>Förbered användare från systemroller</DialogTitle>
+      <DialogTitle>Förbered användare från applikationsroller</DialogTitle>
       <DialogContent>
         <Typography variant="body2" sx={{ color: "text.secondary", mb: 2 }}>
-          Listan bygger på personer som står som systemroll på objekten. E-postadressen föreslås
+          Listan bygger på personer som står i en applikationsroll på objekten. E-postadressen föreslås
           som fornamn.efternamn — kontrollera och justera vid behov. Användarna skapas i förväg
           så att enkäter kan tilldelas dem innan de loggat in första gången; vid första
           Microsoft-inloggningen kopplas kontot ihop via e-postadressen.
@@ -268,7 +268,7 @@ const ProvisionUsersDialog: React.FC<Props> = ({ open, onClose }) => {
                 {(candidates ?? []).length === 0 && (
                   <TableRow>
                     <TableCell colSpan={6} align="center" sx={{ py: 4, color: "text.secondary" }}>
-                      Inga personer hittades i de valda systemrollerna.
+                      Inga personer hittades i de valda applikationsrollerna.
                     </TableCell>
                   </TableRow>
                 )}
