@@ -15,6 +15,13 @@ något, och servern skickar bara `GET` till portalens API.
 | `visa_objekt` | Ett objekt i sin helhet, med fälten under de namn webben visar |
 | `visa_kopplingar` | Vad ett objekt är kopplat till, med typ, håll och integrationens riktning |
 | `sok_ordlista` | Organisationens definitioner av begrepp |
+| `lista_processbilder` | Processbilderna ur Arkitekten som är publicerade i portalen: affärsprocesser, systemprocesser och systemskisser |
+| `visa_processbild` | En process som steg i flödets ordning, med roller och ansvar, applikationer, regler och vägval – eller en systemskiss som lager och texter |
+
+Processbilderna läses genom portalen, inte ur Arkitekten: där gäller redan
+personens behörighet, rätten att se systemskisser och skyddsklasserna för
+klassade bilder. Utkast och personers egna processer i Arkitekten finns alltså
+inte här – bara det som är publicerat.
 
 ## Vem assistenten är
 

@@ -169,9 +169,15 @@ Steg:
    bekräftelse sparas något. Hela mängden i ett anrop.
 3. Riktade ändringar: skapa och ändra objekt och kopplingar, ett verktyg i
    taget.
-4. Arkitekten och Integrationsplattformen som fler verktyg. Plattformen har
-   redan en egen MCP-server för en lokal agent med administratörsnyckeln; den
-   behöver samma modell med personens inloggning.
+4. Arkitekten och Integrationsplattformen som fler verktyg.
+   - ✅ Läsa processbilderna (affärsprocesser, systemprocesser, systemskisser)
+     som text, genom portalen – det som är publicerat, med personens
+     behörighet och skyddsklasser.
+   - Utkast och egna processer i Arkitekten, och allt som ändrar där: kräver
+     att Arkitekten tar emot personens inloggning från en assistent. I dag
+     loggar man bara in där med en webbsession.
+   - Plattformen har redan en egen MCP-server för en lokal agent med
+     administratörsnyckeln; den behöver samma modell med personens inloggning.
 5. Koppling till Microsoft 365 Copilot: app-registrering i Entra ID för
    MCP-servern, en agent i Copilot med instruktioner om informationsmodellen,
    och licens för Copilot eller Copilot Studio.
@@ -187,5 +193,5 @@ Vad som väntar på vad:
 - Inloggningen genom Entra ID från en riktig assistent är inte prövad och
   bör prövas först av allt när servern nås utifrån.
 
-Läget: steg 1 är klart. Arbetet är pausat i väntan på en server som nås
-utifrån (beslut 2026-11-30).
+Läget: steg 1 och läsningen av processbilderna i steg 4 är klara. Allt som
+skriver är pausat i väntan på en server som nås utifrån (beslut 2026-11-30).

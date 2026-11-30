@@ -8,6 +8,7 @@ funktioner, en ny korrigering för rättelser.
 ## Ej släppt
 
 - **MCP-server med läsverktyg.** Nya `mcp-server/` ger en AI-assistent portalens innehåll som verktyg genom Model Context Protocol: beskriva modellen, söka och lista objekt, visa ett objekt med sina fält, visa dess kopplingar och slå i ordlistan. Servern läser bara, har ingen egen behörighet och skickar personens inloggning vidare till API:t – assistenten ser det personen får se. Den körs för sig (Node) och ingår inte i avbilderna; se `mcp-server/README.md`. Inloggning från en riktig assistent genom Entra är inte prövad.
+- **MCP-servern läser processbilderna.** Två nya läsverktyg: `lista_processbilder` (affärsprocesser, systemprocesser och systemskisser som är publicerade i portalen, sökbara på namn, processnummer och objekt) och `visa_processbild`, som ger en process som steg i flödets ordning med roller och ansvar, applikationer, regler och vägval, och en systemskiss som lager och texter. Bilderna läses genom portalen, så personens behörighet och skyddsklasser gäller; utkast och egna processer i Arkitekten når inte hit.
 
 ## 0.35.0 – 2026-11-30
 
