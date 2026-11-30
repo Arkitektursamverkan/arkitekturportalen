@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+- **MCP-server med läsverktyg.** Nya `mcp-server/` ger en AI-assistent portalens innehåll som verktyg genom Model Context Protocol: beskriva modellen, söka och lista objekt, visa ett objekt med sina fält, visa dess kopplingar och slå i ordlistan. Servern läser bara, har ingen egen behörighet och skickar personens inloggning vidare till API:t – assistenten ser det personen får se. Den körs för sig (Node) och ingår inte i avbilderna; se `mcp-server/README.md`. Inloggning från en riktig assistent genom Entra är inte prövad.
+
 ## 0.35.0 – 2026-11-30
 
 - **Applikation i stället för system.** Hjälptexter och exempel säger nu *applikation* där det är en applikation som avses: förklaringarna av applikation och informationskälla, frågan för applikationslagret i målarkitekturen, riktningens platshållare under *Kopplingar* (*källapplikationen*, *målapplikationen*), lösningsskissens hjälptext, inställningen för anonym läsning, mötesmallen *Inventeringsintervju*, CSV-mallarnas exempelrader och plattformsimportens fältförslag för informationskälla. Exempelinnehållet i innehållspaketen (ordlista, principer, målarkitektur, arbetsgrupper) är ändrat på samma sätt – det påverkar bara den som läser in paketen på nytt. Fältnycklar, adresser och variabeln `{{system_name}}` i enkäter är oförändrade.
