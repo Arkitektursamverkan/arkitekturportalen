@@ -1,0 +1,22 @@
+{
+  "name": "arkitekturportalen-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MCP-server för Arkitekturportalen – ger en AI-assistent portalens innehåll som läsverktyg",
+  "type": "module",
+  "main": "server.js",
+  "bin": {
+    "arkitekturportalen-mcp": "server.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}

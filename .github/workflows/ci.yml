@@ -30,6 +30,7 @@ jobs:
       backend: ${{ steps.diff.outputs.backend }}
       frontend: ${{ steps.diff.outputs.frontend }}
       docker: ${{ steps.diff.outputs.docker }}
+      mcp: ${{ steps.diff.outputs.mcp }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,7 +50,7 @@ jobs:
             range="$BEFORE..HEAD"
           fi
           if [ -z "$range" ] || ! files=$(git diff --name-only "$range"); then
-            printf 'backend=true\nfrontend=true\ndocker=true\n' >> "$GITHUB_OUTPUT"
+            printf 'backend=true\nfrontend=true\ndocker=true\nmcp=true\n' >> "$GITHUB_OUTPUT"
             exit 0
           fi
           echo "$files"
@@ -58,6 +59,7 @@ jobs:
           {
             echo "backend=$(has "^backend/|$shared")"
             echo "frontend=$(has "^frontend/|$shared")"
+            echo "mcp=$(has "^mcp-server/|$shared")"
             # The image test runs on main and for releases; in a pull request
             # only when the images or their wiring change.
             if [ "$EVENT" = pull_request ]; then
@@ -66,6 +68,29 @@ jobs:
               echo "docker=true"
             fi
           } >> "$GITHUB_OUTPUT"
+
+  # ── MCP-servern ───────────────────────────────────────────────────────────────
+  mcp:
+    name: MCP-server — tests
+    needs: changes
+    if: needs.changes.outputs.mcp == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp-server
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node 26
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Tests
+        run: npm test
 
   # ── Backend ───────────────────────────────────────────────────────────────────
   backend:
