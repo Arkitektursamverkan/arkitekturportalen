@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+## 0.37.0 – 2026-12-01
+
 - **Kritisk är ett fält på objektet.** Markeringen **Kritisk** står nu som ett eget fält bland objektets uppgifter i panelen (Ja/Nej) och ändras med pennan tillsammans med de andra fälten, av den som får ändra objektet; den särskilda knappen i panelens överkant är borttagen. Fältet finns på alla objekttyper – processer, applikationer, informationsobjekt, informationskällor, teknikkomponenter, servrar och servertjänster – och kan sättas redan när objektet skapas (*Skapa objekt*, *Ny server*). I listorna till vänster på objektsidorna har kritiska objekt en röd markering, och på sidorna *Servrar* och *Servertjänster* visas **Kritisk** bland objektets uppgifter. Avbrottssimuleringen läser samma fält. API: `is_critical` kan anges i `POST /nodes`. Ingen migrering.
 
 ## 0.36.0 – 2026-11-30
