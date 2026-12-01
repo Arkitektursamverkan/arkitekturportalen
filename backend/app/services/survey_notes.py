@@ -18,11 +18,12 @@ def _text(value: Any) -> str:
 def note_answers(questions: list[dict[str, Any]], answers: dict[str, Any] | None) -> list[tuple[str, str]]:
     """(question label, answer) for each answered text question marked as note."""
     answers = answers or {}
-    return [
-        (str(q.get("label") or ""), _text(answers.get(q.get("id"))))
-        for q in questions
-        if q.get("type") == "text" and q.get("as_note") and _text(answers.get(q.get("id")))
-    ]
+    found = []
+    for q in questions:
+        text = _text(answers.get(str(q.get("id") or "")))
+        if q.get("type") == "text" and q.get("as_note") and text:
+            found.append((str(q.get("label") or ""), text))
+    return found
 
 
 def build_note(
