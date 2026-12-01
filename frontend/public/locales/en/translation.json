@@ -1550,6 +1550,9 @@
       "saknas": "One of the objects no longer exists."
     },
     "connect": "Connect",
+    "connectPlain": "Connect without description",
+    "connectPlainHelp": "Creates the connection without writing the suggestion's text into the connection's fields.",
+    "connectPlainAll": "Without description – the suggestions' text is not written onto the connections",
     "decline": "Decline",
     "undo": "Take the decision back",
     "undoConnected": "Take the decision back (the connection stays – remove it on the object if it should not exist)",

@@ -1559,6 +1559,9 @@
       "saknas": "Ett av objekten finns inte längre."
     },
     "connect": "Koppla",
+    "connectPlain": "Koppla utan beskrivning",
+    "connectPlainHelp": "Skapar kopplingen utan att förslagets text skrivs i kopplingens fält.",
+    "connectPlainAll": "Utan beskrivning – förslagens text skrivs inte på kopplingarna",
     "decline": "Avstå",
     "undo": "Ångra beslutet",
     "undoConnected": "Ångra beslutet (kopplingen står kvar – ta bort den på objektet om den inte ska finnas)",

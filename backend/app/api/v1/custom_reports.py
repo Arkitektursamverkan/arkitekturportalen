@@ -98,6 +98,9 @@ class Decision(BaseModel):
     # "koppla" creates the connection, "avstå" declines, null takes the
     # decision back (a connection already created stays).
     val: Literal["koppla", "avstå"] | None
+    # With "koppla": create the connection bare – the row's own-field values
+    # (its description) are not written onto it.
+    utan_falt: bool = False
 
 
 def _repo() -> PostgresRepository:
@@ -264,7 +267,7 @@ async def decide(key: str, data: Decision, user: CurrentUser = Depends(require_a
             kant = await repo.create_edge(
                 EdgeCreate(
                     source_id=UUID(x["source_id"]), target_id=UUID(x["target_id"]), type=EdgeType(x["edge_type"]),
-                    attributes=own_values_for(x, egna.get(x["edge_type"], [])),
+                    attributes={} if data.utan_falt else own_values_for(x, egna.get(x["edge_type"], [])),
                 )
             )
             skapade[x["id"]] = str(kant.id)

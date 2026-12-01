@@ -32,6 +32,8 @@ export interface ProposalRow {
   grupp: string;
   säkerhet: string;
   motivering: string;
+  /** Own-field values written onto the connection when it is made. */
+  fält?: Record<string, string>;
   /** null when the object no longer exists. */
   source: ProposalObject | null;
   target: ProposalObject | null;
@@ -82,10 +84,11 @@ export function useCustomReport(key: string | undefined) {
 export function useDecide(key: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ rowIds, val }: { rowIds: string[]; val: "koppla" | "avstå" | null }) => {
+    mutationFn: async ({ rowIds, val, utanFält }: { rowIds: string[]; val: "koppla" | "avstå" | null; utanFält?: boolean }) => {
       const { data } = await apiClient.post<DecisionResult>(`/custom-reports/${key}/beslut`, {
         row_ids: rowIds,
         val,
+        ...(utanFält ? { utan_falt: true } : {}),
       });
       return data;
     },
