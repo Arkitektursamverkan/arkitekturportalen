@@ -12,8 +12,8 @@
  */
 import React, { useMemo, useState } from "react";
 import {
-  Alert, Box, Button, Chip, CircularProgress, Collapse, Dialog, DialogActions, DialogContent,
-  DialogContentText, DialogTitle, FormControl, IconButton, InputLabel, MenuItem, Paper, Select,
+  Alert, Box, Button, Checkbox, Chip, CircularProgress, Collapse, Dialog, DialogActions, DialogContent,
+  DialogContentText, DialogTitle, FormControl, FormControlLabel, IconButton, InputLabel, MenuItem, Paper, Select,
   Stack, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography,
 } from "@mui/material";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
@@ -29,6 +29,9 @@ import { NODE_COLORS } from "@/config/graphConfig";
 import { useRoleStore } from "@/store/roleStore";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import type { NodeType } from "@/types/graph";
+
+/** The row carries a description that Koppla writes onto the connection. */
+const harFält = (r: ProposalRow): boolean => Object.values(r.fält ?? {}).some((v) => String(v ?? "").trim() !== "");
 
 type Status = "forslag" | "kopplad" | "avstadd" | "finns" | "saknas";
 const STATUSAR: Status[] = ["forslag", "kopplad", "avstadd", "finns", "saknas"];
@@ -96,7 +99,9 @@ const CustomReport: React.FC = () => {
   const [tillTyp, setTillTyp] = useState(TOM);
   const [gruppering, setGruppering] = useState<Gruppering>("grupp");
   const [stängda, setStängda] = useState<Set<string>>(new Set());
-  const [bekräfta, setBekräfta] = useState<{ rubrik: string; ids: string[]; val: "koppla" | "avstå" } | null>(null);
+  const [bekräfta, setBekräfta] = useState<{ rubrik: string; ids: string[]; val: "koppla" | "avstå"; harFält?: boolean } | null>(null);
+  // In the group dialog: connect without writing the rows' descriptions.
+  const [utanFält, setUtanFält] = useState(false);
   const [arbetar, setArbetar] = useState<string | null>(null);
 
   const rader = useMemo(() => report?.rows ?? [], [report]);
@@ -161,10 +166,10 @@ const CustomReport: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visade, gruppering, t]);
 
-  const besluta = async (ids: string[], v: "koppla" | "avstå" | null, märke: string) => {
+  const besluta = async (ids: string[], v: "koppla" | "avstå" | null, märke: string, bar = false) => {
     setArbetar(märke);
     try {
-      const svar = await decide.mutateAsync({ rowIds: ids, val: v });
+      const svar = await decide.mutateAsync({ rowIds: ids, val: v, utanFält: bar });
       if (svar.fel.length) {
         enqueueSnackbar(t("customReports.someFailed", { count: svar.fel.length }), { variant: "warning" });
       } else if (v === "koppla") {
@@ -292,7 +297,13 @@ const CustomReport: React.FC = () => {
                       <Button
                         size="small"
                         startIcon={<LinkIcon />}
-                        onClick={() => setBekräfta({ rubrik: namn, ids: öppna, val: "koppla" })}
+                        onClick={() => {
+                          setUtanFält(false);
+                          setBekräfta({
+                            rubrik: namn, ids: öppna, val: "koppla",
+                            harFält: grupprader.some((r) => öppna.includes(r.id) && harFält(r)),
+                          });
+                        }}
                       >
                         {t("customReports.connectAll", { count: öppna.length })}
                       </Button>
@@ -345,7 +356,7 @@ const CustomReport: React.FC = () => {
                           {r.motivering}
                         </Typography>
                       </Box>
-                      <Stack direction="row" spacing={0.5} sx={{ alignItems: "center", justifyContent: "flex-end", minWidth: 190 }}>
+                      <Stack direction="row" spacing={0.5} useFlexGap sx={{ alignItems: "center", justifyContent: "flex-end", flexWrap: "wrap", minWidth: 190 }}>
                         {upptagen ? (
                           <CircularProgress size={20} />
                         ) : status === "forslag" ? (
@@ -360,6 +371,18 @@ const CustomReport: React.FC = () => {
                               >
                                 {t("customReports.connect")}
                               </Button>
+                              {harFält(r) && (
+                                <Tooltip title={t("customReports.connectPlainHelp")}>
+                                  <Button
+                                    size="small"
+                                    variant="outlined"
+                                    disabled={Boolean(arbetar)}
+                                    onClick={() => besluta([r.id], "koppla", r.id, true)}
+                                  >
+                                    {t("customReports.connectPlain")}
+                                  </Button>
+                                </Tooltip>
+                              )}
                               <Button size="small" color="inherit" disabled={Boolean(arbetar)} onClick={() => besluta([r.id], "avstå", r.id)}>
                                 {t("customReports.decline")}
                               </Button>
@@ -407,6 +430,13 @@ const CustomReport: React.FC = () => {
               group: bekräfta?.rubrik ?? "",
             })}
           </DialogContentText>
+          {bekräfta?.val === "koppla" && bekräfta.harFält && (
+            <FormControlLabel
+              sx={{ mt: 1 }}
+              control={<Checkbox size="small" checked={utanFält} onChange={(e) => setUtanFält(e.target.checked)} />}
+              label={t("customReports.connectPlainAll")}
+            />
+          )}
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setBekräfta(null)}>{t("common.cancel")}</Button>
@@ -415,7 +445,7 @@ const CustomReport: React.FC = () => {
             onClick={() => {
               const b = bekräfta;
               setBekräfta(null);
-              if (b) void besluta(b.ids, b.val, `grupp:${b.rubrik}`);
+              if (b) void besluta(b.ids, b.val, `grupp:${b.rubrik}`, b.val === "koppla" && utanFält);
             }}
           >
             {bekräfta?.val === "koppla" ? t("customReports.connect") : t("customReports.decline")}
