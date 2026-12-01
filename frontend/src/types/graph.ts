@@ -77,6 +77,7 @@ export interface NodeCreate {
   description?: string;
   external_source?: ExternalSource;
   external_id?: string;
+  is_critical?: boolean;
   attributes?: Record<string, unknown>;
 }
 

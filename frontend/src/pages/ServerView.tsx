@@ -2,7 +2,7 @@ import { useFieldLabel } from "@/api/orgSettings";
 import React, { useMemo, useState } from "react";
 import {
   Autocomplete, Box, Button, Card, CardContent, Chip, Dialog, DialogActions, DialogContent, DialogTitle,
-  IconButton, List, ListItemButton, ListItemText, Stack, Table, TableBody, TableCell, TableHead, TableRow,
+  Checkbox, FormControlLabel, IconButton, List, ListItemButton, ListItemText, Stack, Table, TableBody, TableCell, TableHead, TableRow,
   TextField, Tooltip, Typography,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
@@ -17,6 +17,7 @@ import { arkflowsForServer, useArkflows } from "@/api/arkflows";
 import SystemSketchTab from "@/components/flow/SystemSketchTab";
 import DescriptionField from "@/components/common/DescriptionField";
 import ListSearchBox from "@/components/common/ListSearchBox";
+import CriticalMark from "@/components/common/CriticalMark";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import ObjectPane, { selectObject } from "@/components/objectContent/ObjectPane";
 import { ATTR_FIELDS } from "@/config/graphConfig";
@@ -63,14 +64,16 @@ const NewServerDialog: React.FC<{ open: boolean; onClose: () => void; onCreated:
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [attrs, setAttrs] = useState<Record<string, string>>({});
+  const [critical, setCritical] = useState(false);
 
-  const reset = () => { setName(""); setDescription(""); setAttrs({}); };
+  const reset = () => { setName(""); setDescription(""); setAttrs({}); setCritical(false); };
 
   const handleCreate = async () => {
     const attributes = Object.fromEntries(Object.entries(attrs).map(([k, v]) => [k, v.trim()]).filter(([, v]) => v));
     try {
       const node = await createNode.mutateAsync({
         type: "Server", name: name.trim(), description: description.trim() || undefined, attributes,
+        ...(critical ? { is_critical: true } : {}),
       });
       enqueueSnackbar(t("serverView.created", { name: node.name }), { variant: "success" });
       reset();
@@ -93,6 +96,10 @@ const NewServerDialog: React.FC<{ open: boolean; onClose: () => void; onCreated:
             <TextField key={f.key} label={fieldLabel("Server", f.key, t(f.labelKey))} size="small" value={attrs[f.key] ?? ""}
               onChange={(e) => setAttrs((prev) => ({ ...prev, [f.key]: e.target.value }))} />
           ))}
+          <FormControlLabel
+            control={<Checkbox size="small" checked={critical} onChange={(e) => setCritical(e.target.checked)} />}
+            label={t("critical.label")}
+          />
         </Stack>
       </DialogContent>
       <DialogActions>
@@ -282,6 +289,7 @@ const ServerView: React.FC = () => {
                         direction="row"
                         sx={{ alignItems: "center", justifyContent: "space-between" }}>
                         <Typography variant="body2" noWrap sx={{ flexGrow: 1 }}>{s.name}</Typography>
+                        <CriticalMark critical={s.is_critical} />
                         {count > 0 && <Chip label={count} size="small" sx={{ height: 18, fontSize: 10, minWidth: 24, ml: 0.5 }} />}
                       </Stack>
                     }
@@ -324,6 +332,7 @@ const ServerView: React.FC = () => {
                     </Tooltip>}
                   </Stack>
                   <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 1, flexWrap: "wrap" }}>
+                    {selected.is_critical && <Chip size="small" color="error" label={t("critical.label")} />}
                     {ATTR_FIELDS.Server.filter((f) => attr(selected, f.key)).map((f) => (
                       <Chip key={f.key} size="small" variant="outlined" label={`${fieldLabel("Server", f.key, t(f.labelKey))}: ${attr(selected, f.key)}`} />
                     ))}

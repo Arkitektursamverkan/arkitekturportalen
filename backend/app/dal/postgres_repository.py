@@ -274,6 +274,7 @@ class PostgresRepository(GraphRepository):
                 description=data.description,
                 external_source=data.external_source.value,
                 external_id=data.external_id,
+                is_critical=data.is_critical,
                 attributes=data.attributes,
             )
             s.add(orm)

@@ -1570,8 +1570,10 @@
   },
   "critical": {
     "label": "Critical",
+    "yes": "Yes",
+    "no": "No",
     "mark": "Mark as critical",
     "unmark": "Remove the critical mark",
-    "help": "Critical is what the business cannot do without. The outage simulation highlights the critical objects."
+    "help": "Critical is what the business cannot do without. The field is set on the object; the outage simulation highlights the critical objects."
   }
 }

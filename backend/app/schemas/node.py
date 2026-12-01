@@ -16,6 +16,7 @@ class NodeCreate(BaseModel):
     description: str | None = None
     external_source: ExternalSource = ExternalSource.NONE
     external_id: str | None = None
+    is_critical: bool = False
     attributes: dict[str, Any] = {}
 
 
