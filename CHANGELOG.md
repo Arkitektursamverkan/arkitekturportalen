@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+- **Kritisk är ett fält på objektet.** Markeringen **Kritisk** står nu som ett eget fält bland objektets uppgifter i panelen (Ja/Nej) och ändras med pennan tillsammans med de andra fälten, av den som får ändra objektet; den särskilda knappen i panelens överkant är borttagen. Fältet finns på alla objekttyper – processer, applikationer, informationsobjekt, informationskällor, teknikkomponenter, servrar och servertjänster – och kan sättas redan när objektet skapas (*Skapa objekt*, *Ny server*). I listorna till vänster på objektsidorna har kritiska objekt en röd markering, och på sidorna *Servrar* och *Servertjänster* visas **Kritisk** bland objektets uppgifter. Avbrottssimuleringen läser samma fält. API: `is_critical` kan anges i `POST /nodes`. Ingen migrering.
+
 ## 0.36.0 – 2026-11-30
 
 - **Avbrottssimulering – en ny rapport.** Under *Rapporter* finns **Avbrottssimulering**: välj vad som ligger nere – en eller flera teknikkomponenter, applikationer, servrar, servertjänster eller informationskällor – och se vilka processer, applikationer, informationskällor och informationsobjekt som dras med, de kritiska först. Varje rad säger om objektet *fungerar inte* (det körs på, stöds av eller ligger i något som är nere) eller *kan störas* (det tar emot information över en integration från något som är nere), och vilken väg dit avbrottet tar. Integrationer följs ett steg och går att räkna bort; listan går att begränsa till det kritiska. Innan något är valt visas vilka enskilda avbrott som slår hårdast. Valen står i adressen, så en simulering går att länka till. Simuleringen bygger helt på kopplingarna i portalen.

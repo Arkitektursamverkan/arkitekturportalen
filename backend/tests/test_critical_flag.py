@@ -13,6 +13,21 @@ async def test_new_objects_are_not_critical(client, api_headers):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("node_type", [
+    "Process", "Application", "InformationObject", "InformationSource",
+    "TechnologyComponent", "Server", "ServerService",
+])
+async def test_an_object_can_be_created_critical(client, api_headers, node_type):
+    r = await client.post(
+        "/api/v1/nodes", json={"type": node_type, "name": f"KF Skapad {node_type}", "is_critical": True},
+        headers=api_headers,
+    )
+    assert r.status_code == 201
+    assert r.json()["is_critical"] is True
+    assert (await client.get(f"/api/v1/nodes/{r.json()['id']}", headers=api_headers)).json()["is_critical"] is True
+
+
+@pytest.mark.asyncio
 async def test_flag_is_set_and_cleared_over_the_api(client, api_headers):
     node = (await client.post(
         "/api/v1/nodes", json={"type": "Process", "name": "KF Hyresavisering"}, headers=api_headers,

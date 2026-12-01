@@ -3,6 +3,7 @@ import {
   Box, Chip, List, ListItemButton, ListItemText, Stack, Typography,
 } from "@mui/material";
 import ListSearchBox from "@/components/common/ListSearchBox";
+import CriticalMark from "@/components/common/CriticalMark";
 import type { Core } from "cytoscape";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
@@ -107,6 +108,7 @@ const InfoSourceExplorer: React.FC = () => {
                       direction="row"
                       sx={{ alignItems: "center", justifyContent: "space-between" }}>
                       <Typography variant="body2" noWrap sx={{ flexGrow: 1 }}>{n.name}</Typography>
+                      <CriticalMark critical={n.is_critical} />
                       {(edgeCounts[n.id] ?? 0) > 0 && (
                         <Chip label={edgeCounts[n.id]} size="small" sx={{ height: 18, fontSize: 10, minWidth: 24, ml: 0.5 }} />
                       )}

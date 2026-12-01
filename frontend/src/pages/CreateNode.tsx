@@ -1,5 +1,6 @@
 import { useFieldLabel } from "@/api/orgSettings";
 import React, { useState } from "react";
+import { canBeCritical } from "@/utils/outageSimulation";
 import {
   Alert,
   Autocomplete,
@@ -8,8 +9,10 @@ import {
   Card,
   CardContent,
   Chip,
+  Checkbox,
   CircularProgress,
   Collapse,
+  FormControlLabel,
   Divider,
   FormControl,
   IconButton,
@@ -97,6 +100,7 @@ const CreateNode: React.FC = () => {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [attrs, setAttrs] = useState<Record<string, string>>({});
+  const [critical, setCritical] = useState(false);
   const [parentProcess, setParentProcess] = useState<NodeRead | null>(null);
   const [connections, setConnections] = useState<PendingConnection[]>([]);
   const [created, setCreated] = useState<NodeRead | null>(null);
@@ -108,6 +112,7 @@ const CreateNode: React.FC = () => {
   const handleTypeChange = (type: NodeType) => {
     setNodeType(type);
     setAttrs({});
+    setCritical(false);
     setParentProcess(null);
     setConnections([]);
     setCreated(null);
@@ -191,6 +196,7 @@ const CreateNode: React.FC = () => {
         type: nodeType,
         name: name.trim(),
         description: description.trim() || undefined,
+        ...(critical && canBeCritical(nodeType) ? { is_critical: true } : {}),
         attributes,
       });
 
@@ -291,6 +297,18 @@ const CreateNode: React.FC = () => {
             value={description} onChange={(e) => setDescription(e.target.value)}
             sx={{ mb: 2 }}
           />
+
+          {canBeCritical(nodeType) && (
+            <FormControlLabel
+              control={<Checkbox size="small" checked={critical} onChange={(e) => setCritical(e.target.checked)} />}
+              label={
+                <Box>
+                  <Typography variant="body2">{t("critical.label")}</Typography>
+                  <Typography variant="caption" sx={{ color: "text.secondary" }}>{t("critical.help")}</Typography>
+                </Box>
+              }
+            />
+          )}
 
           {attrFields.length > 0 && (
             <>

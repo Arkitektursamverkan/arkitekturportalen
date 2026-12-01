@@ -1579,8 +1579,10 @@
   },
   "critical": {
     "label": "Kritisk",
+    "yes": "Ja",
+    "no": "Nej",
     "mark": "Markera som kritisk",
     "unmark": "Ta bort markeringen kritisk",
-    "help": "Kritiskt är det verksamheten inte klarar sig utan. Avbrottssimuleringen lyfter fram de kritiska objekten."
+    "help": "Kritiskt är det verksamheten inte klarar sig utan. Fältet sätts på objektet; avbrottssimuleringen lyfter fram de kritiska objekten."
   }
 }

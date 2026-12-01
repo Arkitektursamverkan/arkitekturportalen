@@ -4,6 +4,7 @@ import {
   ListItemText, Stack, Tooltip, Typography,
 } from "@mui/material";
 import ListSearchBox from "@/components/common/ListSearchBox";
+import CriticalMark from "@/components/common/CriticalMark";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import VisibilityIcon from "@mui/icons-material/Visibility";
@@ -177,6 +178,7 @@ const TreeItem: React.FC<TreeItemProps> = ({
               <Typography variant="body2" noWrap sx={{ flexGrow: 1 }}>
                 {node.process.name}
               </Typography>
+              <CriticalMark critical={node.process.is_critical} />
               {harFlöde && (
                 <Tooltip title={t("flowScene.tabFlow")}>
                   <AccountTreeIcon

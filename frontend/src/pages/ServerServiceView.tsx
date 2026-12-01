@@ -12,6 +12,7 @@ import { useEdges } from "@/api/edges";
 import { useNodePermissions } from "@/api/access";
 import { ATTR_FIELDS } from "@/config/graphConfig";
 import ListSearchBox from "@/components/common/ListSearchBox";
+import CriticalMark from "@/components/common/CriticalMark";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import ObjectPane, { selectObject } from "@/components/objectContent/ObjectPane";
 import { useGraphStore } from "@/store/graphStore";
@@ -98,6 +99,7 @@ const ServerServiceView: React.FC = () => {
                         direction="row"
                         sx={{ alignItems: "center", justifyContent: "space-between" }}>
                         <Typography variant="body2" noWrap sx={{ flexGrow: 1 }}>{s.name}</Typography>
+                        <CriticalMark critical={s.is_critical} />
                         {count > 0 && <Chip label={count} size="small" sx={{ height: 18, fontSize: 10, minWidth: 24, ml: 0.5 }} />}
                       </Stack>
                     }
@@ -137,6 +139,7 @@ const ServerServiceView: React.FC = () => {
                     <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.5 }}>{selected.description}</Typography>
                   )}
                   <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 1, flexWrap: "wrap" }}>
+                    {selected.is_critical && <Chip size="small" color="error" label={t("critical.label")} />}
                     {ATTR_FIELDS.ServerService.filter((f) => attr(selected, f.key)).map((f) => (
                       <Chip key={f.key} size="small" variant="outlined" label={`${fieldLabel("ServerService", f.key, t(f.labelKey))}: ${attr(selected, f.key)}`} />
                     ))}

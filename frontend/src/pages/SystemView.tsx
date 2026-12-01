@@ -3,6 +3,7 @@ import {
   Box, Chip, List, ListItemButton, ListItemText, MenuItem, Stack, TextField, Typography,
 } from "@mui/material";
 import ListSearchBox from "@/components/common/ListSearchBox";
+import CriticalMark from "@/components/common/CriticalMark";
 import type { Core } from "cytoscape";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
@@ -177,6 +178,7 @@ const SystemView: React.FC = () => {
                       direction="row"
                       sx={{ alignItems: "center", justifyContent: "space-between" }}>
                       <Typography variant="body2" noWrap sx={{ flexGrow: 1 }}>{a.name}</Typography>
+                      <CriticalMark critical={a.is_critical} />
                       {isDecommissioned(a.attributes) && (
                         <Chip label="Avvecklat" size="small" color="warning" variant="outlined" sx={{ height: 18, fontSize: 10, ml: 0.5 }} />
                       )}

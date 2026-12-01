@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert, Autocomplete, Box, Button, Chip, CircularProgress, Dialog, DialogActions,
   DialogContent, DialogContentText, DialogTitle, Divider, Drawer, FormControl,
-  IconButton, InputLabel, MenuItem, Select, Stack, Table, TableBody, TableCell,
+  IconButton, InputLabel, MenuItem, Select, Stack, Switch, Table, TableBody, TableCell,
   TableRow, TextField, Tooltip, Typography,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -15,8 +15,6 @@ import SaveIcon from "@mui/icons-material/Save";
 import CancelIcon from "@mui/icons-material/Close";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import ReplyIcon from "@mui/icons-material/Reply";
-import ReportIcon from "@mui/icons-material/Report";
-import ReportOutlinedIcon from "@mui/icons-material/ReportOutlined";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSnackbar } from "notistack";
@@ -258,6 +256,9 @@ const NodeDetail: React.FC<NodeDetailProps> = ({ node, navigate, t, isAdmin, isE
   // The graph views hand over a node without the flag; the object itself has it.
   const { data: freshNode } = useNode(canBeCritical(node.type) ? node.id : undefined);
   const isCritical = Boolean(freshNode?.is_critical ?? node.is_critical);
+  // The field Kritisk in the form; saved with the other fields.
+  const [critical, setCritical] = useState(isCritical);
+  useEffect(() => { setCritical(isCritical); }, [isCritical, node.id]);
   const { data: flags = [] } = useNodeFlags(node.id);
   const [name, setName] = useState(node.name);
   const [description, setDescription] = useState(node.description ?? "");
@@ -308,7 +309,10 @@ const NodeDetail: React.FC<NodeDetailProps> = ({ node, navigate, t, isAdmin, isE
       }
     }
     updateNode.mutate(
-      { id: node.id, name, description: description || null, attributes: updatedAttrs },
+      {
+        id: node.id, name, description: description || null, attributes: updatedAttrs,
+        ...(canBeCritical(node.type) && critical !== isCritical ? { is_critical: critical } : {}),
+      },
       {
         onSuccess: (saved) => {
           setEditing(false);
@@ -350,6 +354,7 @@ const NodeDetail: React.FC<NodeDetailProps> = ({ node, navigate, t, isAdmin, isE
   };
 
   const handleCancel = () => {
+    setCritical(isCritical);
     setProposing(false);
     setProposalComment("");
     setName(node.name);
@@ -365,19 +370,6 @@ const NodeDetail: React.FC<NodeDetailProps> = ({ node, navigate, t, isAdmin, isE
         <Box sx={{ width: 14, height: 14, borderRadius: "50%", bgcolor: NODE_COLORS[node.type] }} />
         <Chip label={t(`nodeTypes.${node.type}`)} size="small" />
         <Box sx={{ flex: 1 }} />
-        {isEditor && !editable && canBeCritical(node.type) && (
-          <Tooltip title={isCritical ? t("critical.unmark") : t("critical.mark")}>
-            <IconButton
-              size="small" color={isCritical ? "error" : "default"}
-              aria-label={isCritical ? t("critical.unmark") : t("critical.mark")}
-              aria-pressed={isCritical}
-              disabled={updateNode.isPending}
-              onClick={() => updateNode.mutate({ id: node.id, is_critical: !isCritical })}
-            >
-              {isCritical ? <ReportIcon fontSize="small" /> : <ReportOutlinedIcon fontSize="small" />}
-            </IconButton>
-          </Tooltip>
-        )}
         {!editable && (
           <Tooltip title="Föreslå ändring">
             <IconButton size="small" color="primary" onClick={() => setProposing(true)} aria-label="Föreslå ändring">
@@ -475,6 +467,24 @@ const NodeDetail: React.FC<NodeDetailProps> = ({ node, navigate, t, isAdmin, isE
               {connectionCount}
             </TableCell>
           </TableRow>
+          {canBeCritical(node.type) && (
+            <TableRow>
+              <TableCell sx={{ border: 0, pl: 0, py: 0.5, color: "text.secondary", fontSize: 12 }}>
+                <Tooltip title={t("critical.help")}><span>{t("critical.label")}</span></Tooltip>
+              </TableCell>
+              <TableCell sx={{ border: 0, py: 0.5, fontSize: 12 }}>
+                {editing ? (
+                  <Switch
+                    size="small" color="error" checked={critical}
+                    onChange={(e) => setCritical(e.target.checked)}
+                    slotProps={{ input: { "aria-label": t("critical.label") } }}
+                  />
+                ) : (
+                  isCritical ? t("critical.yes") : t("critical.no")
+                )}
+              </TableCell>
+            </TableRow>
+          )}
           {(() => {
             const definedFields = ATTR_FIELDS[node.type as keyof typeof ATTR_FIELDS] ?? [];
             const definedKeys = new Set(definedFields.map((f) => f.key));

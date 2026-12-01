@@ -47,7 +47,10 @@ export const OUTAGE_START_TYPES = [
 ] as const;
 
 /** The object types that can be marked critical. */
-export const CRITICAL_TYPES = ["Process", "Application", "InformationSource"] as const;
+export const CRITICAL_TYPES = [
+  "Process", "Application", "InformationObject", "InformationSource",
+  "TechnologyComponent", "Server", "ServerService",
+] as const;
 
 export function canBeCritical(type: string): boolean {
   return (CRITICAL_TYPES as readonly string[]).includes(type);
