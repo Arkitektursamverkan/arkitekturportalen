@@ -288,6 +288,14 @@ const SurveyReview: React.FC = () => {
                 <Button size="small" variant="contained" onClick={() => reviewResponse.mutateAsync(response.id)}>
                   Markera som granskad
                 </Button>
+                {response.node_id && survey.questions.some((q) => {
+                  const svar = response.answers?.[q.id];
+                  return q.type === "text" && q.as_note && typeof svar === "string" && svar.trim() !== "";
+                }) && (
+                  <Typography variant="caption" sx={{ display: "block", mt: 0.5, color: "text.secondary" }}>
+                    Textsvar som är märkta för det sparas då som delad anteckning på {response.node_name}.
+                  </Typography>
+                )}
               </Box>
             )}
           </Paper>

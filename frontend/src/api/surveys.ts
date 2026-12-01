@@ -44,6 +44,9 @@ export interface Question {
   // Report slots this question's answers are compiled into. Optional, and
   // editable after publication — it describes reporting, not what was asked.
   reports?: number[] | null;
+  // text: the answer becomes a shared note on the object when the response
+  // is reviewed. Editable after publication, like the report tags.
+  as_note?: boolean | null;
 }
 
 // Fixed, numbered report slots. Mirrors REPORT_SLOTS in schemas/survey.py.

@@ -95,7 +95,7 @@ def _without_report_tags(questions: list[dict[str, Any]]) -> list[dict[str, Any]
     # compares equal to the same question round-tripped through the current
     # schema, which fills the missing field with None.
     return [
-        {k: v for k, v in q.items() if k != "reports" and v is not None}
+        {k: v for k, v in q.items() if k not in ("reports", "as_note") and v is not None}
         for q in questions
     ]
 
@@ -103,7 +103,7 @@ def _without_report_tags(questions: list[dict[str, Any]]) -> list[dict[str, Any]
 def questions_differ_beyond_reports(
     existing: list[dict[str, Any]], incoming: list[dict[str, Any]]
 ) -> bool:
-    """True if anything but the report tags differs between two question lists.
+    """True if anything but the report tags (and the note setting) differs between two question lists.
 
     Lets an admin re-tag questions for reporting on a survey that has already
     collected answers, while the wording and options respondents saw stay

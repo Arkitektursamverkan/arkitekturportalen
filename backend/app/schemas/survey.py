@@ -86,6 +86,10 @@ class Question(BaseModel):
     # Report slots this question's answers are included in (empty/None = none).
     # Optional for the survey author, and editable after publication.
     reports: list[int] | None = None
+    # text: when the response is reviewed, the answer is saved as a shared note
+    # on the object the response is about. Editable after publication, like
+    # the report tags — it is about what happens to the answer, not the question.
+    as_note: bool | None = None
 
 
 def _answer_url(v: str | None) -> str | None:
