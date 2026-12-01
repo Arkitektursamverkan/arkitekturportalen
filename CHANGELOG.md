@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+## 0.38.0 – 2026-12-01
+
 - **Kopplingsförslag: Koppla utan beskrivning.** I en egen rapport med kopplingsförslag finns ett tredje val på raden, **Koppla utan beskrivning**: kopplingen skapas, men förslagets text skrivs inte i kopplingens egna fält. Knappen visas på rader som bär en sådan text. När en hel grupp kopplas finns samma val som en kryssruta i bekräftelsen. API: `utan_falt: true` i `POST /custom-reports/{nyckel}/beslut`. Ingen migrering.
 
 ## 0.37.0 – 2026-12-01
