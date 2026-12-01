@@ -30,6 +30,7 @@ from app.schemas.survey_response import (
     SurveyResponseSummary,
 )
 from app.services.survey_export import build_responses_csv, export_filename
+from app.services.survey_notes import build_note
 from app.services.survey_report import (
     available_reports,
     compile_report,
@@ -433,6 +434,25 @@ async def review_response(
     match = next((r for r in rows if r["id"] == response_id), None)
     if match is None:
         raise HTTPException(status_code=404, detail="Svaret hittades inte")
+
+    # Text answers marked "save as note" follow the response to its object.
+    survey = await repo.get_survey(survey_id)
+    if survey is not None and row.node_id is not None:
+        existing = await repo.node_content.list_notes(row.node_id, None)
+        body = build_note(
+            survey_title=survey.title,
+            questions=survey.questions or [],
+            answers=row.answers,
+            node_name=match.get("node_name") or "",
+            respondent=match.get("assigned_user_name") or row.submitted_by,
+            submitted_at=row.submitted_at,
+            existing_notes=[n.body for n in existing],
+        )
+        if body:
+            await repo.node_content.create_note(
+                row.node_id, body=body, visibility="shared", pinned=False,
+                author_user_id=None, author_name=user.name or user.email or None,
+            )
     return SurveyResponseSummary.model_validate(match)
 
 

@@ -273,8 +273,8 @@ const SurveyEdit: React.FC = () => {
   // answers have come in, as long as nothing but the tags changed.
   const reportsChanged =
     JSON.stringify(reports) !== JSON.stringify(survey.reports ?? []) ||
-    JSON.stringify(questions.map((q) => q.reports ?? null)) !==
-      JSON.stringify(survey.questions.map((q) => q.reports ?? null));
+    JSON.stringify(questions.map((q) => [q.reports ?? null, Boolean(q.as_note)])) !==
+      JSON.stringify(survey.questions.map((q) => [q.reports ?? null, Boolean(q.as_note)]));
 
   const saveReports = async () => {
     setSaveError(null);
@@ -1088,7 +1088,7 @@ const ReportSettings: React.FC<{
         Märk frågorna ovan med ett rapportnummer, och ge rapporten namn och urval här.
         Frågorna som urvalet bygger på tas alltid med i rapporten, även omärkta.
         Rapportinställningar går att ändra även efter att enkäten publicerats — till skillnad
-        från frågorna själva.
+        från frågorna själva. Detsamma gäller valet att spara ett textsvar som anteckning.
       </Typography>
 
       {activeSlots.length === 0 && (
@@ -1201,7 +1201,7 @@ const ReportSettings: React.FC<{
 
       {changed && (
         <Box sx={{ mt: 2 }}>
-          <Button variant="contained" onClick={onSave}>Spara rapportinställningar</Button>
+          <Button variant="contained" onClick={onSave}>Spara rapport- och anteckningsinställningar</Button>
         </Box>
       )}
     </Paper>
@@ -1476,6 +1476,19 @@ const QuestionRow: React.FC<{
               );
             })}
           </Stack>
+
+          {/* Like the report tags: about what happens to the answer, so it
+              stays editable once the survey is collecting. */}
+          {question.type === "text" && (
+            <FormControlLabel
+              control={<Checkbox size="small" checked={Boolean(question.as_note)} onChange={(e) => onChange({ as_note: e.target.checked })} />}
+              label={
+                <Typography variant="body2">
+                  Spara svaret som anteckning på objektet när svaret granskas
+                </Typography>
+              }
+            />
+          )}
 
           {allQuestions.length > 1 && (
             <QuestionFlowEditor
