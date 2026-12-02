@@ -43,11 +43,67 @@ export interface FieldLabels {
   nodes: Record<string, Record<string, string>>;
 }
 
+/** A field of a built-in object type as the forms should offer it. */
+export interface FormField {
+  key: string;
+  /** "person": looked up in the directory; the person's name is stored. */
+  type: "text" | "choice" | "person";
+  options: string[];
+}
+
+/**
+ * What the forms show for the built-in types beyond the standard: fields added
+ * or given choices (`nodes`), and standard fields left out (`hidden`).
+ */
+export interface FormFields {
+  nodes: Record<string, FormField[]>;
+  hidden: Record<string, string[]>;
+}
+
 export interface DomainLists {
   disabled: string[];
   custom: CustomList[];
   extra_fields?: ExtraFields;
   field_labels?: FieldLabels;
+  form_fields?: FormFields;
+}
+
+/** One field in a form: its key, its standard name's translation key (if it has one), its choices. */
+export interface ShownField {
+  key: string;
+  labelKey?: string;
+  /** Present for a field with fixed choices. */
+  options?: string[];
+  /** The field takes a person: the form looks the name up in the directory. */
+  person?: boolean;
+}
+
+/**
+ * The fields the forms show for an object type: the standard ones the
+ * installation has not hidden, then the ones it added – each with its choices
+ * where it has them.
+ */
+export function shownFields(
+  lists: DomainLists | undefined,
+  type: string,
+  standard: { key: string; labelKey: string }[],
+): ShownField[] {
+  const declared = lists?.form_fields?.nodes?.[type] ?? [];
+  const hidden = new Set(lists?.form_fields?.hidden?.[type] ?? []);
+  const byKey = new Map(declared.map((f) => [f.key, f]));
+  const options = (key: string) => {
+    const f = byKey.get(key);
+    return f?.type === "choice" && f.options.length > 0 ? f.options : undefined;
+  };
+  const standardKeys = new Set(standard.map((f) => f.key));
+  return [
+    ...standard.filter((f) => !hidden.has(f.key)).map((f) => ({
+      key: f.key, labelKey: f.labelKey, options: options(f.key), person: byKey.get(f.key)?.type === "person",
+    })),
+    ...declared.filter((f) => !standardKeys.has(f.key)).map((f) => ({
+      key: f.key, options: options(f.key), person: f.type === "person",
+    })),
+  ];
 }
 
 /** The name an admin gave a field of an object type; undefined = the standard name. */

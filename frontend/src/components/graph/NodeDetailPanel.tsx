@@ -28,7 +28,8 @@ import { useGraphStore } from "@/store/graphStore";
 import { useClearSelectionOnNavigate } from "@/store/useClearSelectionOnNavigate";
 import { useRoleStore } from "@/store/roleStore";
 import { useNode, useUpdateNode, useUpdateNodeFields, useDeleteNode, useDiscardLocalChanges, useNodes as useAllNodes } from "@/api/nodes";
-import { useFieldLabel } from "@/api/orgSettings";
+import { useFieldLabel, useShownFields } from "@/api/orgSettings";
+import FieldInput from "@/components/common/FieldInput";
 import { useDeleteEdge, useEdges, useUpdateEdgeFields, useUpdateEdgeNote, useUpdateEdgeDirection } from "@/api/edges";
 import { useNodeFlags, useCreateFlag, useDeleteFlag, useRespondToFlag } from "@/api/flags";
 import {
@@ -247,6 +248,7 @@ interface NodeDetailProps {
 const NodeDetail: React.FC<NodeDetailProps> = ({ node, navigate, t, isAdmin, isEditor, editing, setEditing, onUpdated, onRequestDelete }) => {
   // A field goes by the name the installation gave it (Administration → Listor).
   const fieldLabel = useFieldLabel();
+  const shown = useShownFields();
   const updateNode = useUpdateNode();
   const updateNodeFields = useUpdateNodeFields();
   const isSystemAdmin = useRoleStore((s) => s.isAdmin);
@@ -520,8 +522,11 @@ const NodeDetail: React.FC<NodeDetailProps> = ({ node, navigate, t, isAdmin, isE
             </TableRow>
           )}
           {(() => {
-            const definedFields = ATTR_FIELDS[node.type as keyof typeof ATTR_FIELDS] ?? [];
+            // The standard fields, adjusted by what the installation declared.
+            const definedFields = shown(node.type, ATTR_FIELDS[node.type as keyof typeof ATTR_FIELDS] ?? []);
             const definedKeys = new Set(definedFields.map((f) => f.key));
+            const optionsOf = new Map(definedFields.map((f) => [f.key, f.options]));
+            const personKeys = new Set(definedFields.filter((f) => f.person).map((f) => f.key));
             // Show defined fields first (always), then any extra stored attrs
             const extraKeys = Object.keys(attrs).filter(
               (k) => k !== "parent_id" && k !== LIST_KEY && !definedKeys.has(k) && !isOwnField(k),
@@ -532,7 +537,7 @@ const NodeDetail: React.FC<NodeDetailProps> = ({ node, navigate, t, isAdmin, isE
               if (k && !definedKeys.has(k) && !extraKeys.includes(k)) extraKeys.push(k);
             }
             const allFields = [
-              ...definedFields.map((f) => ({ key: f.key, label: fieldLabel(node.type, f.key, t(f.labelKey)) })),
+              ...definedFields.map((f) => ({ key: f.key, label: fieldLabel(node.type, f.key, f.labelKey ? t(f.labelKey) : f.key) })),
               ...extraKeys.map((k) => {
                 const attrKey = `attributes.${k.toLowerCase()}`;
                 const translated = t(attrKey);
@@ -544,10 +549,13 @@ const NodeDetail: React.FC<NodeDetailProps> = ({ node, navigate, t, isAdmin, isE
                 <TableCell sx={{ border: 0, pl: 0, py: 0.5, color: "text.secondary", fontSize: 12 }}>{label}</TableCell>
                 <TableCell sx={{ border: 0, py: 0.5, fontSize: 12 }}>
                   {editable ? (
-                    <TextField
+                    <FieldInput
                       fullWidth variant="standard" size="small" value={attrs[k] ?? ""}
-                      onChange={(e) => setAttrs((prev) => ({ ...prev, [k]: e.target.value }))}
-                      slotProps={{ htmlInput: { style: { fontSize: 12, padding: 0 } } }}
+                      options={optionsOf.get(k)}
+                      person={personKeys.has(k)}
+                      outsideLabel={t("nodeDetail.notAmongChoices")}
+                      onChange={(v) => setAttrs((prev) => ({ ...prev, [k]: v }))}
+                      sx={{ "& .MuiInputBase-input": { fontSize: 12, py: 0 } }}
                     />
                   ) : pendingByField.has(attrField(k)) ? (
                     <ProposedValue proposals={pendingByField.get(attrField(k))} current={attrs[k]} fontSize={12} />

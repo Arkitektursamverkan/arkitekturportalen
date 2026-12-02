@@ -104,3 +104,22 @@ export function useSetDepartmentHidden() {
     },
   });
 }
+
+
+/** A person in the directory, as a form field offers them. */
+export interface DirectoryPersonHit {
+  name: string;
+  email: string | null;
+  department: string | null;
+}
+
+/** People whose name or e-mail contains the text – asked while a name is typed. */
+export function usePeopleSearch(text: string, enabled = true) {
+  const q = text.trim();
+  return useQuery({
+    queryKey: ["directory", "people", q.toLowerCase()],
+    queryFn: async () => (await apiClient.get<DirectoryPersonHit[]>("/directory/people", { params: { q } })).data,
+    enabled: enabled && q.length >= 2,
+    staleTime: 60_000,
+  });
+}

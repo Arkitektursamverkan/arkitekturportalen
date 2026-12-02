@@ -420,6 +420,7 @@
     }
   },
   "nodeDetail": {
+    "notAmongChoices": "inte bland valen",
     "localChanges": "Ändrat här",
     "localChangesHelp": "Fälten är ändrade i portalen och har inte nått källan än. Synken låter dem stå tills källan har samma värde.",
     "localDiscard": "Återställ till källans värden",

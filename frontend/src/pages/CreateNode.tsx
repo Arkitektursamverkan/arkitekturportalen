@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router-dom";
-import { useFieldLabel } from "@/api/orgSettings";
+import { useFieldLabel, useShownFields } from "@/api/orgSettings";
 import React, { useEffect, useState } from "react";
 import { canBeCritical } from "@/utils/outageSimulation";
 import {
@@ -32,6 +32,7 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
 import SimilarObjects from "@/components/common/SimilarObjects";
+import FieldInput from "@/components/common/FieldInput";
 import type { SimilarEntry } from "@/api/objectProposals";
 import { useCreateNode, useNodes } from "@/api/nodes";
 import { useCreateEdge } from "@/api/edges";
@@ -112,7 +113,10 @@ const CreateNode: React.FC = () => {
   const [connections, setConnections] = useState<PendingConnection[]>([]);
   const [created, setCreated] = useState<NodeRead | null>(null);
 
-  const attrFields = ATTR_FIELDS[nodeType];
+  // The standard fields, adjusted by what the installation declared (fields
+  // its source has, and the choices they take).
+  const shown = useShownFields();
+  const attrFields = shown(nodeType, ATTR_FIELDS[nodeType]);
   const fieldLabel = useFieldLabel();
 
   // Reset form when type changes
@@ -339,13 +343,15 @@ const CreateNode: React.FC = () => {
                 {t("createNode.attributes")}
               </Typography>
               <Stack spacing={1.5}>
-                {attrFields.map(({ key, labelKey }) => (
-                  <TextField
+                {attrFields.map(({ key, labelKey, options, person }) => (
+                  <FieldInput
                     key={key}
                     fullWidth size="small"
-                    label={fieldLabel(nodeType, key, t(labelKey))}
+                    label={fieldLabel(nodeType, key, labelKey ? t(labelKey) : key)}
                     value={attrs[key] ?? ""}
-                    onChange={(e) => setAttr(key, e.target.value)}
+                    options={options}
+                    person={person}
+                    onChange={(v) => setAttr(key, v)}
                   />
                 ))}
               </Stack>

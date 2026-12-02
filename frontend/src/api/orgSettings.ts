@@ -1,7 +1,9 @@
 import { useCallback, useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "./client";
-import { listPathEnabled, renamedField, renamedFieldAnyType, type DomainLists } from "@/config/domainLists";
+import {
+  listPathEnabled, renamedField, renamedFieldAnyType, shownFields, type DomainLists, type ShownField,
+} from "@/config/domainLists";
 import { moduleForPath, type ModuleKey } from "@/config/modules";
 import type { Navigation } from "@/config/navigation";
 
@@ -182,6 +184,19 @@ export function useFieldLabel() {
   return useCallback(
     (type: string | null | undefined, key: string, standard: string) =>
       (type ? renamedField(lists, type, key) : renamedFieldAnyType(lists, key)) ?? standard,
+    [lists],
+  );
+}
+
+/**
+ * The fields the forms show for an object type (config/domainLists.ts:
+ * shownFields) – the standard ones, adjusted by what the installation declared.
+ */
+export function useShownFields() {
+  const { data } = usePublicOrgSettings();
+  const lists = data?.domain_lists;
+  return useCallback(
+    (type: string, standard: { key: string; labelKey: string }[]): ShownField[] => shownFields(lists, type, standard),
     [lists],
   );
 }
