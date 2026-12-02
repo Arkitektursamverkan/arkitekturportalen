@@ -8,6 +8,7 @@ funktioner, en ny korrigering för rättelser.
 ## Ej släppt
 
 - **Ändringar i portalen på ett synkat objekt kan stå kvar tills källan har dem.** En synk ersätter objektets namn, beskrivning och fält med källans, så en ändring gjord i portalen försvann vid nästa synk. En synkprofil har nu reglaget **Behåll ändringar gjorda i portalen** (Administration → Synkprofiler; av från början): när någon med rätt att ändra objektet ändrar ett fält noteras fältet, och synken låter det stå tills källan bär samma värde – för en källa som portalen skriver tillbaka till, genom Integrationsplattformens återskrivning. Objektets panel visar vilka fält som är **Ändrat här**, och **Återställ till källans värden** släpper ändringen. Installationens egna fält berörs inte; de har aldrig varit källans. Migrering 0079 (ny kolumn `local_changes` på objekten).
+- **Återskrivningen startas när ändringen sparas.** En synkprofil kan peka ut en webhook på Integrationsplattformen som kör flödet som skriver tillbaka till källan (`writeback_webhook`: webhookens token, sätts genom API:t och lämnar det aldrig i klartext). När ett synkat objekt ändras i portalen anropas den några sekunder senare, så att ändringen når källan direkt i stället för vid flödets nästa schemalagda körning. Flera sparningar i följd blir ett anrop. Misslyckas anropet står ändringen kvar i portalen och skrivs vid nästa schemalagda körning.
 
 ## 0.39.0 – 2026-12-02
 

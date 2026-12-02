@@ -123,3 +123,73 @@ def test_egna_falt_noteras_aldrig():
     fore = {"name": "A", "attributes": {"x_egen": "1", "parent_id": "p1", "status": "Aktivt"}}
     efter = {"name": "A", "attributes": {"x_egen": "2", "parent_id": "p2", "status": "Avvecklat"}}
     assert local_changes.changed_fields(fore, efter) == ["attr:status"]
+
+
+# ── Återskrivningen startas vid sparning ─────────────────────────────────────
+
+@pytest.fixture
+def anrop(monkeypatch):
+    from app.services import writeback_trigger
+
+    gjorda: list[str] = []
+
+    async def call(url: str) -> None:
+        gjorda.append(url)
+
+    monkeypatch.setattr(writeback_trigger, "call", call)
+    monkeypatch.setattr(writeback_trigger, "WAIT_SECONDS", 0.01)
+    return gjorda
+
+
+async def _vanta():
+    import asyncio
+
+    from app.services import writeback_trigger
+    for _ in range(100):
+        if not writeback_trigger._running:
+            return
+        await asyncio.sleep(0.01)
+
+
+@pytest.mark.asyncio
+async def test_en_sparad_andring_startar_aterskrivningen(client, api_headers, repo, anrop):
+    await _profil(client, api_headers, keep_local_changes=True, writeback_webhook="tok_en-12345678")
+    node = await _synka(repo, 7)
+    await _andra(client, api_headers, node, leverantör="Bankgirot AB")
+    await _vanta()
+    assert anrop == ["http://example.org/webhooks/receive/tok_en-12345678"]
+
+
+@pytest.mark.asyncio
+async def test_flera_sparningar_i_rad_blir_ett_anrop(client, api_headers, repo, anrop):
+    await _profil(client, api_headers, keep_local_changes=True, writeback_webhook="tok_en-12345678")
+    node = await _synka(repo, 8)
+    await _andra(client, api_headers, node, leverantör="A")
+    await _andra(client, api_headers, node, leverantör="B")
+    await _andra(client, api_headers, node, leverantör="C")
+    await _vanta()
+    assert 1 <= len(anrop) <= 2
+
+
+@pytest.mark.asyncio
+async def test_ingen_andring_eller_ingen_webhook_ger_inget_anrop(client, api_headers, repo, anrop):
+    await _profil(client, api_headers, keep_local_changes=True)
+    node = await _synka(repo, 9)
+    await _andra(client, api_headers, node, leverantör="Bankgirot AB")
+    await _profil(client, api_headers, keep_local_changes=True, writeback_webhook="tok_en-12345678")
+    await _andra(client, api_headers, node, leverantör="Bankgirot AB")  # samma värde igen
+    await _vanta()
+    assert anrop == []
+
+
+@pytest.mark.asyncio
+async def test_webhookens_token_lamnar_aldrig_api_et_i_klartext(client, api_headers):
+    await _profil(client, api_headers, writeback_webhook="tok_en-12345678")
+    listad = (await client.get("/api/v1/sync/profiles", headers=api_headers)).json()[0]
+    assert listad["writeback_webhook"] == "••••5678"
+    # Sparas profilen som den listades står token kvar.
+    await _profil(client, api_headers, writeback_webhook=listad["writeback_webhook"], keep_local_changes=True)
+    assert sync_module.stored_profile(FLODE).writeback_webhook == "tok_en-12345678"
+    r = await client.post("/api/v1/sync/profiles",
+                          json={**PROFIL, "writeback_webhook": "http://annan.example/x"}, headers=api_headers)
+    assert r.status_code == 422

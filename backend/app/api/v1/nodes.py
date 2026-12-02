@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel
 
 from app.access import ensure_visible, filter_nodes, get_optional_user, load_policy
-from app.api.v1.sync import keeps_local_changes
+from app.api.v1.sync import keeps_local_changes, writeback_url
 from app.auth import CurrentUser
 from app.dal.postgres_repository import PostgresRepository
 from app.dependencies import get_repository, require_admin, require_user
@@ -17,7 +17,7 @@ from app.domain_lists import parse as parse_lists
 from app.models.node_deletion_log import NodeDeletionLogORM
 from app.schemas.common import ExternalSource, NodeType
 from app.schemas.node import NodeCreate, NodeRead, NodeUpdate, OwnFieldValues
-from app.services import org_settings
+from app.services import org_settings, writeback_trigger
 
 router = APIRouter(prefix="/nodes", tags=["nodes"])
 
@@ -97,6 +97,11 @@ async def update_node(node_id: UUID, data: NodeUpdate, user: CurrentUser = Depen
         node = await repo.update_node(node_id, data, user_name=_who(user))
     if not node:
         raise HTTPException(status_code=404, detail="Node not found")
+    # Something the source should have: ask the platform to write back now.
+    if node.updated_at != existing.updated_at and existing.external_source != ExternalSource.NONE:
+        target = writeback_url(existing.external_id)
+        if target:
+            writeback_trigger.request(*target)
     return node
 
 
