@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+- **Formulärens fält och val kan följa installationens källa.** De inbyggda objekttyperna hade en fast uppsättning fält, alla fritext. En installation kan nu ange, per objekttyp, vilka fält källan har utöver standardfälten, vilka värden ett fält får ta, och vilka standardfält som inte används (`form_fields` i listinställningarna; sätts genom API:t `PUT /org-settings/domain-lists`). Formuläret *Skapa objekt* och objektets panel visar då de fälten, och ett fält med val blir en lista att välja ur – så att det som skrivs i portalen är något källan tar emot. Ett fält kan också anges som **person**: namnet slås då upp i katalogen (personerna som hämtas från Entra ID, `GET /directory/people`) medan det skrivs, med avdelning och e-postadress som stöd, och personens namn sparas. Valen är vad formulären erbjuder; inget avvisas vid sparning, och ett värde som en synk fört in står kvar och märks *inte bland valen*.
+
 ## 0.41.0 – 2026-12-02
 
 - **Finns den redan? – koll när ett objekt läggs till.** När namnet skrivs in, i formuläret *Skapa* och i ett förslag, visas de objekt av samma typ som redan heter något liknande (annan stavning, skiljetecken, ett namn som ingår i ett annat) och de förslag som väntar på beslut. I formuläret *Skapa objekt* (och i ett förslag) intygar den som lägger till att det inte är något av de liknande innan knappen öppnas; i dialogen *Ny server* visas kollen som ett råd.

@@ -12,9 +12,9 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
 from app.auth import CurrentUser
 from app.dal.postgres_repository import PostgresRepository
@@ -109,6 +109,36 @@ async def _status(repo: PostgresRepository) -> DirectoryStatus:
         without_department=people - with_department,
         last_synced_at=last,
     )
+
+
+class DirectoryPersonHit(BaseModel):
+    name: str
+    email: str | None
+    department: str | None
+
+
+@router.get("/people", response_model=list[DirectoryPersonHit])
+async def search_people(
+    q: str = Query("", max_length=100),
+    limit: int = Query(20, ge=1, le=50),
+    _user: CurrentUser = Depends(require_user),
+) -> list[DirectoryPersonHit]:
+    """People in the directory whose name or e-mail contains the text — for a
+    form field that takes a person. Names first that START with the text."""
+    text = " ".join(q.split())
+    if len(text) < 2:
+        return []
+    repo = _get_pg_repo()
+    like = f"%{text.replace('%', '').replace('_', '')}%"
+    async with repo._session_factory() as s:
+        rows = list((await s.execute(
+            select(DirectoryPersonORM.name, DirectoryPersonORM.email, DirectoryPersonORM.department)
+            .where(or_(DirectoryPersonORM.name.ilike(like), DirectoryPersonORM.email.ilike(like)))
+            .order_by(DirectoryPersonORM.name)
+            .limit(200)
+        )).all())
+    rows.sort(key=lambda r: (not (r.name or "").casefold().startswith(text.casefold()), (r.name or "").casefold()))
+    return [DirectoryPersonHit(name=r.name, email=r.email, department=r.department) for r in rows[:limit] if r.name]
 
 
 @router.get("/departments", response_model=DepartmentList)

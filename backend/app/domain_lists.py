@@ -176,11 +176,83 @@ class FieldLabels(BaseModel):
         return out
 
 
+class FormField(BaseModel):
+    """A field of a built-in object type as the forms should offer it.
+
+    The built-in types come with a standard set of fields, all free text. An
+    installation whose objects are kept in a source of its own (a list with
+    columns and fixed choices) declares here what that source has: a field
+    the standard set lacks, and the values a field may take – so that what is
+    typed in the portal is something the source accepts. The values are what
+    the forms OFFER; nothing is refused on save, since a sync may bring a
+    value the list here does not have yet."""
+
+    key: str = Field(min_length=1, max_length=100)
+    # "person": the form looks the name up in the directory (the people read
+    # from Entra ID) and stores the person's name, as the source has it.
+    type: Literal["text", "choice", "person"] = "text"
+    options: list[str] = Field(default_factory=list, max_length=500)
+
+    @field_validator("key")
+    @classmethod
+    def _not_own(cls, key: str) -> str:
+        key = key.strip()
+        if not key or key.startswith(OWN_PREFIX) or key in ("parent_id", LIST_KEY):
+            raise ValueError(f"Fältet {key[:60]} kan inte anges här")
+        return key
+
+    @field_validator("options")
+    @classmethod
+    def _clean_options(cls, options: list[str]) -> list[str]:
+        cleaned = list(dict.fromkeys(o.strip() for o in options if o.strip()))
+        if any(len(o) > 200 for o in cleaned):
+            raise ValueError("Ett val får vara högst 200 tecken")
+        return cleaned
+
+    @model_validator(mode="after")
+    def _choice_has_options(self) -> FormField:
+        if self.type == "choice" and not self.options:
+            raise ValueError(f"Fältet {self.key} saknar val")
+        return self
+
+
+class FormFields(BaseModel):
+    """What the forms show for the built-in object types, beyond the standard:
+    `nodes` – fields added or given choices; `hidden` – standard fields the
+    installation does not use and the forms leave out."""
+
+    nodes: dict[str, list[FormField]] = Field(default_factory=dict)
+    hidden: dict[str, list[str]] = Field(default_factory=dict)
+
+    @field_validator("nodes")
+    @classmethod
+    def _node_types(cls, nodes: dict[str, list[FormField]]) -> dict[str, list[FormField]]:
+        known = {t.value for t in NodeType} - {CUSTOM_TYPE}
+        if bad := sorted(set(nodes) - known):
+            raise ValueError(f"Okänd objekttyp: {', '.join(bad)}")
+        for node_type, fields in nodes.items():
+            keys = [f.key for f in fields]
+            if len(keys) != len(set(keys)):
+                raise ValueError(f"Två fält för {node_type} har samma nyckel")
+            if len(fields) > 60:
+                raise ValueError("Högst 60 fält per objekttyp")
+        return {t: f for t, f in nodes.items() if f}
+
+    @field_validator("hidden")
+    @classmethod
+    def _hidden_types(cls, hidden: dict[str, list[str]]) -> dict[str, list[str]]:
+        known = {t.value for t in NodeType} - {CUSTOM_TYPE}
+        if bad := sorted(set(hidden) - known):
+            raise ValueError(f"Okänd objekttyp: {', '.join(bad)}")
+        return {t: list(dict.fromkeys(k.strip() for k in keys if k.strip()))[:100] for t, keys in hidden.items() if keys}
+
+
 class DomainLists(BaseModel):
     disabled: list[str] = Field(default_factory=list)
     custom: list[CustomList] = Field(default_factory=list, max_length=100)
     extra_fields: ExtraFields = Field(default_factory=ExtraFields)
     field_labels: FieldLabels = Field(default_factory=FieldLabels)
+    form_fields: FormFields = Field(default_factory=FormFields)
 
     @field_validator("disabled")
     @classmethod
