@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+## 0.43.1 – 2026-12-02
+
 - **Rättat: knappen Ny ledde till startsidan för den som fått rätten genom en grupp.** Formuläret *Skapa objekt* släppte bara in superanvändare och administratörer. En användare som får lägga till en objekttyp genom en grupp eller en egen behörighet såg knappen **Ny** på listan men skickades till startsidan. Formuläret, menyvalet och knappen frågar nu samma sak – får användaren lägga till objekt av någon typ – och formuläret öppnas med den typ man valde.
 
 ## 0.43.0 – 2026-12-02
