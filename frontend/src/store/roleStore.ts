@@ -56,3 +56,13 @@ export const useRoleStore = create<RoleState>()((set) => ({
     }),
   reset: () => set({ id: "", role: "user", isAdmin: false, isEditor: false, name: "", email: "", serverAccess: "none", typeAccess: {} }),
 }));
+
+/**
+ * May this user add objects of at least one type? The grants decide
+ * (typeAccess), not the role: a user who maintains processes through a group
+ * adds processes without being a superuser. The form *Skapa objekt*, its menu
+ * entry and the **Ny** buttons all ask this – one answer, so that a button
+ * never leads to a page that turns the user away.
+ */
+export const canCreateSomething = (s: { typeAccess: Record<string, string> }): boolean =>
+  Object.values(s.typeAccess).some((level) => level === "edit");
