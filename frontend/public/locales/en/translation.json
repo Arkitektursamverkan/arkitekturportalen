@@ -455,6 +455,7 @@
     "failed": "The proposal could not be sent"
   },
   "common": {
+    "personSearch": "Type a name to search the directory",
     "new": "New",
     "loading": "Loading...",
     "error": "Error",

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Autocomplete, Box, MenuItem, TextField, Typography, type TextFieldProps } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { usePeopleSearch } from "@/api/directory";
 
 type Shared = Omit<TextFieldProps, "onChange" | "value" | "select"> & {
@@ -13,6 +14,7 @@ type Shared = Omit<TextFieldProps, "onChange" | "value" | "select"> & {
  * has it. A name that is not in the directory can still be typed.
  */
 const PersonInput: React.FC<Shared> = ({ value, onChange, ...rest }) => {
+  const { t } = useTranslation();
   const [asked, setAsked] = useState(value);
   useEffect(() => {
     const id = window.setTimeout(() => setAsked(value), 250);
@@ -38,7 +40,8 @@ const PersonInput: React.FC<Shared> = ({ value, onChange, ...rest }) => {
           </Box>
         </Box>
       )}
-      renderInput={(params) => <TextField {...params} {...rest} />}
+      // Nothing is listed until something is typed – say so in the empty field.
+      renderInput={(params) => <TextField {...params} placeholder={t("common.personSearch")} {...rest} />}
     />
   );
 };
