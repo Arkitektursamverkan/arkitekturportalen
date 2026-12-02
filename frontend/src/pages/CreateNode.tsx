@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { useFieldLabel } from "@/api/orgSettings";
 import React, { useState } from "react";
 import { canBeCritical } from "@/utils/outageSimulation";
@@ -96,7 +97,11 @@ const CreateNode: React.FC = () => {
   const { data: existingNodes = [], isLoading: loadingNodes } = useNodes();
 
   // Form state
-  const [nodeType, setNodeType] = useState<NodeType>("Application");
+  // A list's "Ny" button hands over the type (?type=Process); the form is
+  // otherwise the same, and the type can still be changed in it.
+  const [searchParams] = useSearchParams();
+  const asked = searchParams.get("type") as NodeType | null;
+  const [nodeType, setNodeType] = useState<NodeType>(asked && asked in ATTR_FIELDS ? asked : "Application");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [attrs, setAttrs] = useState<Record<string, string>>({});

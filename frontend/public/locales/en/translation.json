@@ -439,6 +439,7 @@
     "deleteEdgeBody": "Are you sure you want to delete the \"{{type}}\" connection? This cannot be undone."
   },
   "common": {
+    "new": "New",
     "loading": "Loading...",
     "error": "Error",
     "noData": "No data",

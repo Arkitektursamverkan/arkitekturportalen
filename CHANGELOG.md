@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+- **Knappen Ny på varje objektlista.** Listorna över applikationer, processer, informationsobjekt, informationskällor, teknikkomponenter och servertjänster har knappen **Ny** i rubriken, för den som får lägga till objekt av den typen. Den öppnar det vanliga formuläret (*Skapa*) med typen förvald.
+
 ## 0.40.0 – 2026-12-02
 
 - **Ändringar i portalen på ett synkat objekt kan stå kvar tills källan har dem.** En synk ersätter objektets namn, beskrivning och fält med källans, så en ändring gjord i portalen försvann vid nästa synk. En synkprofil har nu reglaget **Behåll ändringar gjorda i portalen** (Administration → Synkprofiler; av från början): när någon med rätt att ändra objektet ändrar ett fält noteras fältet, och synken låter det stå tills källan bär samma värde – för en källa som portalen skriver tillbaka till, genom Integrationsplattformens återskrivning. Objektets panel visar vilka fält som är **Ändrat här**, och **Återställ till källans värden** släpper ändringen. Installationens egna fält berörs inte; de har aldrig varit källans. Migrering 0079 (ny kolumn `local_changes` på objekten).

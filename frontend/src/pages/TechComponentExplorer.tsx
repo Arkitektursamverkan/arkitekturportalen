@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import {
   Box, Chip, List, ListItemButton, ListItemText, MenuItem, Stack, TextField, Typography,
 } from "@mui/material";
+import ListHeader from "@/components/common/ListHeader";
 import ListSearchBox from "@/components/common/ListSearchBox";
 import CriticalMark from "@/components/common/CriticalMark";
 import type { Core } from "cytoscape";
@@ -107,9 +108,7 @@ const TechComponentExplorer: React.FC = () => {
   return (
     <Box sx={{ display: "flex", height: "calc(100vh - 64px)" }}>
       <Box sx={{ width: 280, borderRight: 1, borderColor: "divider", overflow: "auto", bgcolor: "background.paper" }}>
-        <Box sx={{ p: 2, borderBottom: 1, borderColor: "divider" }}>
-          <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{t("techComponentExplorer.select")}</Typography>
-        </Box>
+        <ListHeader title={t("techComponentExplorer.select")} type="TechnologyComponent" />
         <ListSearchBox value={searchText} onChange={setSearchText} />
         <Box sx={{ px: 1.5, pb: 1 }}>
           <TextField

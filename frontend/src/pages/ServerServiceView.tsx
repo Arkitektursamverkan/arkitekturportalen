@@ -11,6 +11,7 @@ import { useNodes } from "@/api/nodes";
 import { useEdges } from "@/api/edges";
 import { useNodePermissions } from "@/api/access";
 import { ATTR_FIELDS } from "@/config/graphConfig";
+import ListHeader from "@/components/common/ListHeader";
 import ListSearchBox from "@/components/common/ListSearchBox";
 import CriticalMark from "@/components/common/CriticalMark";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
@@ -79,9 +80,7 @@ const ServerServiceView: React.FC = () => {
   return (
     <Box sx={{ display: "flex", height: "calc(100vh - 64px)" }}>
       <Box sx={{ width: 280, borderRight: 1, borderColor: "divider", overflow: "auto", bgcolor: "background.paper" }}>
-        <Box sx={{ p: 2, borderBottom: 1, borderColor: "divider" }}>
-          <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{t("serverServiceView.select")}</Typography>
-        </Box>
+        <ListHeader title={t("serverServiceView.select")} type="ServerService" />
         <ListSearchBox value={searchText} onChange={setSearchText} />
         {isLoading ? (
           <LoadingSpinner height={200} />
