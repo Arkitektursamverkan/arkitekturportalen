@@ -439,6 +439,7 @@
     "deleteEdgeBody": "Är du säker på att du vill ta bort kopplingen \"{{type}}\"? Åtgärden kan inte ångras."
   },
   "common": {
+    "new": "Ny",
     "loading": "Laddar...",
     "error": "Fel",
     "noData": "Inga data",

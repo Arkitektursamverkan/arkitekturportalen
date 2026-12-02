@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import {
   Box, Chip, List, ListItemButton, ListItemText, Stack, Typography,
 } from "@mui/material";
+import ListHeader from "@/components/common/ListHeader";
 import ListSearchBox from "@/components/common/ListSearchBox";
 import CriticalMark from "@/components/common/CriticalMark";
 import type { Core } from "cytoscape";
@@ -88,9 +89,7 @@ const InfoSourceExplorer: React.FC = () => {
     <Box sx={{ display: "flex", height: "calc(100vh - 64px)" }}>
       {/* Left panel */}
       <Box sx={{ width: 280, borderRight: 1, borderColor: "divider", overflow: "auto", bgcolor: "background.paper" }}>
-        <Box sx={{ p: 2, borderBottom: 1, borderColor: "divider" }}>
-          <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{t("infoSourceExplorer.select")}</Typography>
-        </Box>
+        <ListHeader title={t("infoSourceExplorer.select")} type="InformationSource" />
         <ListSearchBox value={searchText} onChange={setSearchText} />
         {loadingList ? (
           <LoadingSpinner height={200} />

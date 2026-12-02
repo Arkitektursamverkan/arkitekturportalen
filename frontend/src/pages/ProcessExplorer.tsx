@@ -3,6 +3,7 @@ import {
   Box, Chip, Collapse, IconButton, List, ListItemButton, ListItemIcon,
   ListItemText, Stack, Tooltip, Typography,
 } from "@mui/material";
+import ListHeader from "@/components/common/ListHeader";
 import ListSearchBox from "@/components/common/ListSearchBox";
 import CriticalMark from "@/components/common/CriticalMark";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -440,9 +441,7 @@ const ProcessExplorer: React.FC = () => {
     <Box sx={{ display: "flex", height: "calc(100vh - 64px)" }}>
       {/* Left panel — process tree */}
       <Box sx={{ width: 280, borderRight: 1, borderColor: "divider", overflow: "auto", bgcolor: "background.paper" }}>
-        <Box sx={{ p: 2, borderBottom: 1, borderColor: "divider" }}>
-          <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{t("processExplorer.selectProcess")}</Typography>
-        </Box>
+        <ListHeader title={t("processExplorer.selectProcess")} type="Process" />
         <ListSearchBox value={searchText} onChange={setSearchText} />
         {loadingList ? (
           <LoadingSpinner height={200} />
