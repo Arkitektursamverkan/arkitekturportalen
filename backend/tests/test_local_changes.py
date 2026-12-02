@@ -193,3 +193,52 @@ async def test_webhookens_token_lamnar_aldrig_api_et_i_klartext(client, api_head
     r = await client.post("/api/v1/sync/profiles",
                           json={**PROFIL, "writeback_webhook": "http://annan.example/x"}, headers=api_headers)
     assert r.status_code == 422
+
+
+# ── Ett objekt skapat i portalen får sin rad ─────────────────────────────────
+
+async def _eget_objekt(client, api_headers, namn="Nytt system"):
+    r = await client.post("/api/v1/nodes", json={"type": "Application", "name": namn}, headers=api_headers)
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+@pytest.mark.asyncio
+async def test_ett_nytt_objekt_startar_aterskrivningen_for_sin_typ(client, api_headers, anrop):
+    await _profil(client, api_headers, writeback_webhook="tok_en-12345678")
+    await _eget_objekt(client, api_headers)
+    await _vanta()
+    assert anrop == ["http://example.org/webhooks/receive/tok_en-12345678"]
+
+
+@pytest.mark.asyncio
+async def test_objektet_knyts_till_sin_rad_och_kanns_igen_av_synken(client, api_headers, repo):
+    await _profil(client, api_headers)
+    nod = await _eget_objekt(client, api_headers, "Girot")
+    r = await client.post(f"/api/v1/nodes/{nod['id']}/source",
+                          json={"flow_id": FLODE, "item_id": "42"}, headers=api_headers)
+    assert r.status_code == 200, r.text
+    assert (r.json()["external_source"], r.json()["external_id"]) == ("SHAREPOINT", f"{FLODE}:42")
+    # Samma anrop en gång till är inget fel.
+    igen = await client.post(f"/api/v1/nodes/{nod['id']}/source",
+                             json={"flow_id": FLODE, "item_id": "42"}, headers=api_headers)
+    assert igen.status_code == 200
+    # Synken hittar objektet på radens id – ingen dubblett.
+    synkad = await _synka(repo, 42)
+    assert str(synkad.id) == nod["id"]
+
+
+@pytest.mark.asyncio
+async def test_en_rad_kan_inte_fa_tva_objekt_och_ett_synkat_objekt_knyts_inte_om(client, api_headers, repo):
+    await _profil(client, api_headers)
+    synkad = await _synka(repo, 50)
+    nod = await _eget_objekt(client, api_headers, "Dubblett")
+    upptagen = await client.post(f"/api/v1/nodes/{nod['id']}/source",
+                                 json={"flow_id": FLODE, "item_id": "50"}, headers=api_headers)
+    assert upptagen.status_code == 409 and "hör redan till" in upptagen.json()["detail"]
+    om = await client.post(f"/api/v1/nodes/{synkad.id}/source",
+                           json={"flow_id": FLODE, "item_id": "51"}, headers=api_headers)
+    assert om.status_code == 409
+    okant = await client.post(f"/api/v1/nodes/{nod['id']}/source",
+                              json={"flow_id": "finns-inte", "item_id": "1"}, headers=api_headers)
+    assert okant.status_code == 404
