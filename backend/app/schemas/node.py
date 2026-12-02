@@ -48,6 +48,9 @@ class NodeRead(BaseModel):
     is_structure: bool = False
     is_critical: bool = False
     attributes: dict[str, Any]
+    # Fields changed here that the source does not have yet: field key →
+    # {at, by}. Empty for an object nobody edited, or one no source owns.
+    local_changes: dict[str, Any] = Field(default_factory=dict)
     last_synced_at: datetime | None = None
     created_at: datetime
     updated_at: datetime

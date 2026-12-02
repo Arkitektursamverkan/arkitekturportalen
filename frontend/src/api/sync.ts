@@ -10,6 +10,8 @@ export interface SyncProfile {
   platform_api_key: string;
   mappings: Array<{ source_field: string; target: string }>;
   enabled: boolean;
+  /** Edits made in the portal stand until the source has the same value. */
+  keep_local_changes?: boolean;
 }
 
 export interface SyncResult {

@@ -29,7 +29,7 @@ from app.domain_lists import parse as parse_lists
 from app.platform_access import PlatformAddressError, key_for, resolve
 from app.schemas.common import ExternalSource, NodeType
 from app.schemas.node import NodeCreate, NodeUpdate
-from app.services import calendar_sync, org_settings
+from app.services import calendar_sync, org_settings, writeback_trigger
 
 log = structlog.get_logger(__name__)
 
@@ -59,6 +59,14 @@ class SyncProfile(BaseModel):
     platform_api_key: str = ""
     mappings: list[dict] = Field(default_factory=list)  # [{source_field, target}]
     enabled: bool = True
+    # A field edited in the portal stands until the source has the same value
+    # (app.services.local_changes) — for a source the portal writes back to.
+    # Off: the source's value replaces the edit at the next sync, as before.
+    keep_local_changes: bool = False
+    # The path token of a webhook on the platform that runs the flow writing
+    # this source back. Set: an edit in the portal is written back at once
+    # (app.services.writeback_trigger) instead of at the flow's next schedule.
+    writeback_webhook: str = ""
 
 
 def _load_profiles() -> dict[str, SyncProfile]:
@@ -87,6 +95,28 @@ def is_masked(key: str) -> bool:
 
 def stored_profile(flow_id: str) -> SyncProfile | None:
     return _load_profiles().get(flow_id)
+
+
+def keeps_local_changes(external_id: str | None) -> bool:
+    """Whether the profile that syncs this object keeps edits made in the portal."""
+    flow_id = (external_id or "").split(":", 1)[0]
+    profile = stored_profile(flow_id) if flow_id else None
+    return bool(profile and profile.keep_local_changes)
+
+
+def writeback_url(external_id: str | None) -> tuple[str, str] | None:
+    """(profile key, webhook address) to call when this object was edited, or
+    None when its profile has no write-back webhook. The address is built on
+    the profile's own platform, which is one the portal may call."""
+    flow_id = (external_id or "").split(":", 1)[0]
+    profile = stored_profile(flow_id) if flow_id else None
+    if not profile or not writeback_trigger.TOKEN_RE.fullmatch(profile.writeback_webhook or ""):
+        return None
+    try:
+        base = resolve(profile.platform_url)
+    except PlatformAddressError:
+        return None
+    return flow_id, f"{base}/webhooks/receive/{profile.writeback_webhook}"
 
 
 def _save_profiles(profiles: dict[str, SyncProfile]) -> None:
@@ -471,7 +501,12 @@ async def list_profiles():
     """List all sync profiles."""
     profiles = _load_profiles()
     return [
-        {"flow_id": k, **v.model_dump(), "platform_api_key": mask_key(v.platform_api_key)}
+        {
+            "flow_id": k, **v.model_dump(),
+            "platform_api_key": mask_key(v.platform_api_key),
+            # The token is all it takes to start the flow: never in clear.
+            "writeback_webhook": mask_key(v.writeback_webhook),
+        }
         for k, v in profiles.items()
     ]
 
@@ -496,6 +531,14 @@ async def create_or_update_profile(profile: SyncProfile):
             profile = profile.model_copy(update={"platform_api_key": ""})
         if not key_for(url, profile.platform_api_key):
             raise HTTPException(status_code=422, detail="Ange plattformens API-nyckel")
+    if is_masked(profile.writeback_webhook):
+        # Sent back as it was listed: keep the stored token.
+        profile = profile.model_copy(update={"writeback_webhook": existing.writeback_webhook if existing else ""})
+    elif profile.writeback_webhook and not writeback_trigger.TOKEN_RE.fullmatch(profile.writeback_webhook):
+        raise HTTPException(
+            status_code=422,
+            detail="Ange webhookens token (det sista ledet i dess adress på plattformen), inte hela adressen",
+        )
     profiles[profile.flow_id] = profile
     _save_profiles(profiles)
     return {"status": "ok", "flow_id": profile.flow_id}

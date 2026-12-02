@@ -27,7 +27,7 @@ import IntegrationDirectionSelect from "./IntegrationDirectionSelect";
 import { useGraphStore } from "@/store/graphStore";
 import { useClearSelectionOnNavigate } from "@/store/useClearSelectionOnNavigate";
 import { useRoleStore } from "@/store/roleStore";
-import { useNode, useUpdateNode, useUpdateNodeFields, useDeleteNode, useNodes as useAllNodes } from "@/api/nodes";
+import { useNode, useUpdateNode, useUpdateNodeFields, useDeleteNode, useDiscardLocalChanges, useNodes as useAllNodes } from "@/api/nodes";
 import { useFieldLabel } from "@/api/orgSettings";
 import { useDeleteEdge, useEdges, useUpdateEdgeFields, useUpdateEdgeNote, useUpdateEdgeDirection } from "@/api/edges";
 import { useNodeFlags, useCreateFlag, useDeleteFlag, useRespondToFlag } from "@/api/flags";
@@ -256,6 +256,18 @@ const NodeDetail: React.FC<NodeDetailProps> = ({ node, navigate, t, isAdmin, isE
   // The graph views hand over a node without the flag; the object itself has it.
   const { data: freshNode } = useNode(canBeCritical(node.type) ? node.id : undefined);
   const isCritical = Boolean(freshNode?.is_critical ?? node.is_critical);
+  // Fields edited here that the source does not have yet (a synced object
+  // whose profile keeps such edits). The sync leaves them alone meanwhile.
+  const localChanges = Object.keys(freshNode?.local_changes ?? node.local_changes ?? {});
+  const discardLocal = useDiscardLocalChanges();
+  const localLabel = (field: string) => {
+    if (field === "name") return t("nodeDetail.localName");
+    if (field === "description") return t("nodeDetail.localDescription");
+    const k = field.startsWith("attr:") ? field.slice(5) : field;
+    const attrKey = `attributes.${k.toLowerCase()}`;
+    const translated = t(attrKey);
+    return fieldLabel(node.type, k, translated !== attrKey ? translated : k);
+  };
   // The field Kritisk in the form; saved with the other fields.
   const [critical, setCritical] = useState(isCritical);
   useEffect(() => { setCritical(isCritical); }, [isCritical, node.id]);
@@ -456,6 +468,28 @@ const NodeDetail: React.FC<NodeDetailProps> = ({ node, navigate, t, isAdmin, isE
               {t(`externalSource.${node.external_source}`)}
             </TableCell>
           </TableRow>
+          {localChanges.length > 0 && (
+            <TableRow>
+              <TableCell sx={{ border: 0, pl: 0, py: 0.5, color: "text.secondary", fontSize: 12, verticalAlign: "top" }}>
+                {t("nodeDetail.localChanges")}
+              </TableCell>
+              <TableCell sx={{ border: 0, py: 0.5, fontSize: 12 }}>
+                <Tooltip title={t("nodeDetail.localChangesHelp")}>
+                  <span>{localChanges.map(localLabel).join(", ")}</span>
+                </Tooltip>
+                {isEditor && (
+                  <Button
+                    size="small"
+                    sx={{ display: "block", p: 0, minWidth: 0, fontSize: 12, textTransform: "none" }}
+                    disabled={discardLocal.isPending}
+                    onClick={() => discardLocal.mutate(node.id)}
+                  >
+                    {t("nodeDetail.localDiscard")}
+                  </Button>
+                )}
+              </TableCell>
+            </TableRow>
+          )}
           <TableRow>
             <TableCell sx={{ border: 0, pl: 0, py: 0.5, color: "text.secondary", fontSize: 12 }}>
               <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>

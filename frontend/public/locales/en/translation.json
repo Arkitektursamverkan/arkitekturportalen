@@ -420,6 +420,11 @@
     }
   },
   "nodeDetail": {
+    "localChanges": "Changed here",
+    "localChangesHelp": "These fields were changed in the portal and have not reached the source yet. The sync leaves them alone until the source has the same value.",
+    "localDiscard": "Restore the source's values",
+    "localName": "Name",
+    "localDescription": "Description",
     "edit": "Edit",
     "saveSuccess": "Changes saved",
     "deleteTitle": "Delete object?",

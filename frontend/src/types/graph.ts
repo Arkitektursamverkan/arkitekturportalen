@@ -39,6 +39,9 @@ export interface GraphNode {
   /** Marked by hand: the business cannot do without it. */
   is_critical?: boolean;
   attributes: Record<string, unknown>;
+  /** Fields changed here that the source does not have yet: "name",
+   *  "description" or "attr:<key>" → when and by whom. */
+  local_changes?: Record<string, { at: string; by: string }>;
 }
 
 export interface GraphEdge {

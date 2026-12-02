@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import {
   Alert, Box, Button, Card, CardContent, Chip,
-  CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle,
+  CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel,
   IconButton, Stack, Switch, Table, TableBody, TableCell,
   TableContainer, TableHead, TableRow, Tooltip, Typography,
 } from "@mui/material";
@@ -211,6 +211,27 @@ const SyncProfiles: React.FC = () => {
                   </TableCell>
                   <TableCell>
                     <Chip label={p.external_source_label} size="small" />
+                    {p.node_type !== "CalendarEvent" && (
+                      <Tooltip title={t("sync.keepLocalHelp", { defaultValue: "A field edited in the portal stands until the source has the same value – for a source the portal writes back to. Off: the source's value replaces the edit at the next sync." })}>
+                        <FormControlLabel
+                          sx={{ display: "flex", ml: 0, mt: 0.5 }}
+                          control={
+                            <Switch
+                              size="small"
+                              checked={Boolean(p.keep_local_changes)}
+                              onChange={async () => {
+                                try {
+                                  await saveMutation.mutateAsync({ ...p, keep_local_changes: !p.keep_local_changes });
+                                } catch {
+                                  enqueueSnackbar("Failed to update", { variant: "error" });
+                                }
+                              }}
+                            />
+                          }
+                          label={<Typography variant="caption">{t("sync.keepLocal", { defaultValue: "Keep edits made in the portal" })}</Typography>}
+                        />
+                      </Tooltip>
+                    )}
                   </TableCell>
                   <TableCell align="right">
                     <Tooltip title={t("sync.editMappings", { defaultValue: "Edit mappings" })}>
