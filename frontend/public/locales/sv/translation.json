@@ -455,6 +455,7 @@
     "failed": "Förslaget gick inte att skicka"
   },
   "common": {
+    "personSearch": "Skriv ett namn för att söka i katalogen",
     "new": "Ny",
     "loading": "Laddar...",
     "error": "Fel",
