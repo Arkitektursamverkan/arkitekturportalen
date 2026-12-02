@@ -10,7 +10,8 @@ a one-off review, loaded as rows and shown by a generic report kind.
     POST   /custom-reports/{key}/beslut               decide on rows
     DELETE /custom-reports/{key}                      remove a report
 
-A report is for administrators only unless it says otherwise (`admin_only`).
+A report is for administrators only unless it says otherwise (`admin_only`);
+`superusers` lets the superusers read such a report too.
 Loading, deciding and removing always need an administrator — the API key
 counts as one, so an installation can load its report from a script.
 
@@ -28,6 +29,12 @@ has added to the connection type. They are written on the connection when
 Koppla creates it. A value for a field the connection type does not have, or
 one the field does not accept, is left out: the report was written before
 the administrator decided, and the fields may have changed since.
+
+`dubbletter` — pairs of objects that may be the same thing. Each row names
+two objects (`a_id`, `b_id`) and says why. The report merges nothing: it is a
+list to work through. A pair where one object is gone or archived counts as
+dealt with, and an administrator can put a pair aside as **Inte dubblett**
+(the decision "avstå"). "koppla" has no meaning here and is refused.
 """
 from __future__ import annotations
 
@@ -37,7 +44,7 @@ from typing import Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import select
 
 from app.access import hidden_node_ids
@@ -54,7 +61,7 @@ from app.services import org_settings
 router = APIRouter(prefix="/custom-reports", tags=["custom-reports"])
 
 _KEY = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
-KINDS = ("kopplingsforslag",)
+KINDS = ("kopplingsforslag", "dubbletter")
 MAX_ROWS = 5000
 
 
@@ -85,12 +92,41 @@ class ProposalRow(BaseModel):
         return fält
 
 
+class DuplicateRow(BaseModel):
+    """Two objects that may be one and the same."""
+
+    id: str = Field(..., min_length=1, max_length=120)
+    a_id: UUID
+    b_id: UUID
+    grupp: str = Field("", max_length=120)
+    säkerhet: str = Field("", max_length=30)
+    # Why they look alike, and what tells them apart.
+    motivering: str = Field("", max_length=2000)
+
+    @model_validator(mode="after")
+    def _two_objects(self) -> DuplicateRow:
+        if self.a_id == self.b_id:
+            raise ValueError("a_id och b_id är samma objekt")
+        return self
+
+
+_ROW_OF: dict[str, type[BaseModel]] = {"kopplingsforslag": ProposalRow, "dubbletter": DuplicateRow}
+
+
 class ReportLoad(BaseModel):
     title: str = Field(..., min_length=1, max_length=200)
     description: str = Field("", max_length=5000)
-    kind: Literal["kopplingsforslag"] = "kopplingsforslag"
+    kind: Literal["kopplingsforslag", "dubbletter"] = "kopplingsforslag"
     admin_only: bool = True
-    rows: list[ProposalRow] = Field(default_factory=list, max_length=MAX_ROWS)
+    # With admin_only: the superusers may read the report as well.
+    superusers: bool = False
+    rows: list[ProposalRow] | list[DuplicateRow] = Field(default_factory=list, max_length=MAX_ROWS)
+
+    @model_validator(mode="after")
+    def _rows_of_the_kind(self) -> ReportLoad:
+        if any(not isinstance(x, _ROW_OF[self.kind]) for x in self.rows):
+            raise ValueError(f"raderna hör inte till rapporttypen {self.kind}")
+        return self
 
 
 class Decision(BaseModel):
@@ -114,6 +150,10 @@ def _is_admin(user: CurrentUser) -> bool:
     return user.role in ("admin", "system")
 
 
+def _may_see(r: CustomReportORM, user: CurrentUser) -> bool:
+    return _is_admin(user) or not r.admin_only or (r.superusers and user.role == "superuser")
+
+
 def _identity(u: CurrentUser) -> str | None:
     return u.email or u.name or None
 
@@ -131,6 +171,7 @@ def _meta(r: CustomReportORM) -> dict[str, Any]:
         "description": r.description,
         "kind": r.kind,
         "admin_only": r.admin_only,
+        "superusers": r.superusers,
         "antal": len(rows),
         "obeslutade": sum(1 for x in rows if not x.get("beslut")),
         "updated_at": r.updated_at,
@@ -159,7 +200,7 @@ async def _get(key: str, user: CurrentUser) -> CustomReportORM:
     async with _repo()._session_factory() as s:
         r = await s.get(CustomReportORM, key)
     # A report the user may not see does not exist, as far as they can tell.
-    if r is None or (r.admin_only and not _is_admin(user)):
+    if r is None or not _may_see(r, user):
         raise HTTPException(404, "No such report")
     return r
 
@@ -169,8 +210,28 @@ async def _enriched(r: CustomReportORM, user: CurrentUser) -> dict[str, Any]:
     names and types, and whether the suggested connection exists by now."""
     repo = _repo()
     nodes = {str(n.id): n for n in await repo.list_nodes(limit=100_000)}
-    finns = {(str(e.source_id), str(e.target_id), e.type.value) for e in await repo.list_edges()}
+    edges = await repo.list_edges()
+    finns = {(str(e.source_id), str(e.target_id), e.type.value) for e in edges}
     hidden = await hidden_node_ids(user)
+
+    if r.kind == "dubbletter":
+        # How much hangs on each object is what decides which one to keep.
+        antal: dict[str, int] = {}
+        for e in edges:
+            for node_id in (str(e.source_id), str(e.target_id)):
+                antal[node_id] = antal.get(node_id, 0) + 1
+
+        def part(node_id: str) -> dict[str, Any] | None:
+            n = nodes.get(node_id)  # archived objects are not listed: gone, as far as the report goes
+            if n is None:
+                return None
+            return {"id": node_id, "name": n.name, "type": n.type.value, "kopplingar": antal.get(node_id, 0)}
+
+        return {**_meta(r), "rows": [
+            {**x, "a": part(x["a_id"]), "b": part(x["b_id"])}
+            for x in r.rows or []
+            if x["a_id"] not in hidden and x["b_id"] not in hidden
+        ]}
 
     def objekt(node_id: str) -> dict[str, Any] | None:
         n = nodes.get(node_id)
@@ -193,7 +254,7 @@ async def _enriched(r: CustomReportORM, user: CurrentUser) -> dict[str, Any]:
 async def list_reports(user: CurrentUser = Depends(require_user)) -> dict[str, Any]:
     async with _repo()._session_factory() as s:
         alla = (await s.execute(select(CustomReportORM).order_by(CustomReportORM.title))).scalars().all()
-    return {"reports": [_meta(r) for r in alla if _is_admin(user) or not r.admin_only]}
+    return {"reports": [_meta(r) for r in alla if _may_see(r, user)]}
 
 
 @router.get("/{key}")
@@ -226,6 +287,7 @@ async def load_report(key: str, data: ReportLoad, user: CurrentUser = Depends(re
         r.description = data.description
         r.kind = data.kind
         r.admin_only = data.admin_only
+        r.superusers = data.superusers
         r.rows = rows
         r.updated_by = _identity(user)
         await s.commit()
@@ -251,6 +313,8 @@ async def decide(key: str, data: Decision, user: CurrentUser = Depends(require_a
     berörda = [x for x in (r.rows or []) if x["id"] in önskade]
     if len(berörda) != len(önskade):
         raise HTTPException(404, "No such row")
+    if data.val == "koppla" and r.kind != "kopplingsforslag":
+        raise HTTPException(422, "Only suggested connections can be connected")
 
     skapade: dict[str, str] = {}
     fel: list[dict[str, str]] = []

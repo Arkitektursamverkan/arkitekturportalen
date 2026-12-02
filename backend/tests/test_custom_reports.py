@@ -218,3 +218,73 @@ async def test_koppla_utan_beskrivning_skapar_kopplingen_utan_radens_falt(client
         assert kant["attributes"] == {}
     finally:
         await org_settings.set_domain_lists(repo._session_factory, None, "test")
+
+
+async def _super(repo) -> dict:
+    user = await repo.create_local_user(
+        name="Super Användare", email=f"super-{uuid.uuid4().hex[:6]}@example.org", password_hash="x", role="superuser",
+    )
+    return {"Authorization": f"Bearer {issue_local_token(user)}"}
+
+
+async def _dubbletter(client, api_headers, **extra):
+    märke = uuid.uuid4().hex[:8]
+    a = await _nod(client, api_headers, "Application", f"Teams {märke}")
+    b = await _nod(client, api_headers, "TechnologyComponent", f"Microsoft Teams {märke}")
+    key = f"dubbletter-{märke}"
+    r = await client.put(
+        f"/api/v1/custom-reports/{key}",
+        json={"title": "Eventuella dubbletter", "kind": "dubbletter", **extra,
+              "rows": [{"id": "d1", "a_id": a, "b_id": b, "grupp": "Olika listor", "säkerhet": "hög", "motivering": "Samma namn."}]},
+        headers=api_headers,
+    )
+    assert r.status_code == 200, r.text
+    return key, a, b
+
+
+@pytest.mark.asyncio
+async def test_dubbletter_visar_paret_och_hur_mycket_som_hanger_pa_vart_objekt(client, repo, api_headers):
+    key, a, b = await _dubbletter(client, api_headers)
+    annat = await _nod(client, api_headers, "Application", f"Annat {uuid.uuid4().hex[:6]}")
+    r = await client.post("/api/v1/edges", json={"source_id": annat, "target_id": a, "type": "INTEGRATES_WITH"}, headers=api_headers)
+    assert r.status_code == 201, r.text
+    d = (await client.get(f"/api/v1/custom-reports/{key}", headers=api_headers)).json()
+    assert d["kind"] == "dubbletter"
+    rad = d["rows"][0]
+    assert rad["a"]["id"] == a and rad["a"]["kopplingar"] == 1 and rad["b"]["kopplingar"] == 0
+    # Rapporten slår inte ihop något, och "koppla" finns inte för ett par.
+    nej = await client.post(f"/api/v1/custom-reports/{key}/beslut", json={"row_ids": ["d1"], "val": "koppla"}, headers=api_headers)
+    assert nej.status_code == 422
+    ja = await client.post(f"/api/v1/custom-reports/{key}/beslut", json={"row_ids": ["d1"], "val": "avstå"}, headers=api_headers)
+    assert ja.status_code == 200 and ja.json()["rows"][0]["beslut"]["val"] == "avstå"
+    # Ett par där det ena objektet är borta är avklarat: objektet visas som saknat.
+    assert (await client.request("DELETE", f"/api/v1/nodes/{b}", json={"reason": "dubblett"}, headers=api_headers)).status_code == 204
+    efter = (await client.get(f"/api/v1/custom-reports/{key}", headers=api_headers)).json()["rows"][0]
+    assert efter["b"] is None and efter["a"]["id"] == a
+
+
+@pytest.mark.asyncio
+async def test_superanvandare_ser_bara_rapporten_nar_den_sager_det(client, repo, api_headers):
+    stängd, *_ = await _dubbletter(client, api_headers)
+    delad, *_ = await _dubbletter(client, api_headers, superusers=True)
+    sup, vanlig = await _super(repo), await _vanlig(repo)
+    assert (await client.get(f"/api/v1/custom-reports/{stängd}", headers=sup)).status_code == 404
+    assert (await client.get(f"/api/v1/custom-reports/{delad}", headers=sup)).status_code == 200
+    assert (await client.get(f"/api/v1/custom-reports/{delad}", headers=vanlig)).status_code == 404
+    listan = [x["key"] for x in (await client.get("/api/v1/custom-reports", headers=sup)).json()["reports"]]
+    assert delad in listan and stängd not in listan
+    # Läsa, inte besluta.
+    nej = await client.post(f"/api/v1/custom-reports/{delad}/beslut", json={"row_ids": ["d1"], "val": "avstå"}, headers=sup)
+    assert nej.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_rader_av_fel_slag_avvisas(client, repo, api_headers):
+    källa = await _nod(client, api_headers, "InformationSource", f"K {uuid.uuid4().hex[:6]}")
+    objekt = await _nod(client, api_headers, "InformationObject", f"O {uuid.uuid4().hex[:6]}")
+    förslag = {"id": "r1", "source_id": källa, "target_id": objekt, "edge_type": "CONTAINS"}
+    r = await client.put("/api/v1/custom-reports/fel-slag", json={"title": "x", "kind": "dubbletter", "rows": [förslag]}, headers=api_headers)
+    assert r.status_code == 422
+    samma = {"id": "d1", "a_id": källa, "b_id": källa}
+    r = await client.put("/api/v1/custom-reports/fel-slag", json={"title": "x", "kind": "dubbletter", "rows": [samma]}, headers=api_headers)
+    assert r.status_code == 422

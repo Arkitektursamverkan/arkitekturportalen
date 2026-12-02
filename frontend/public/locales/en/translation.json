@@ -1592,7 +1592,23 @@
     "confirmDeclineTitle_one": "Decline {{count}} suggestion?",
     "confirmDeclineTitle_other": "Decline {{count}} suggestions?",
     "confirmConnectBody": "Every open suggestion shown under “{{group}}” is connected. Each connection can be removed on the object afterwards.",
-    "confirmDeclineBody": "Every open suggestion shown under “{{group}}” is put aside. It can be undone per row."
+    "confirmDeclineBody": "Every open suggestion shown under “{{group}}” is put aside. It can be undone per row.",
+    "adminAndSuperusers": "For administrators and superusers",
+    "duplicates": {
+      "status": {
+        "mojlig": "Possible duplicate",
+        "atgardad": "Dealt with",
+        "inte": "Not a duplicate"
+      },
+      "gone": "The object no longer exists",
+      "goneHelp": "One of the objects has been removed or archived – the pair is dealt with.",
+      "connections_one": "{{count}} connection",
+      "connections_other": "{{count}} connections",
+      "type": "Object type",
+      "showing": "Showing {{shown}} of {{total}} pairs",
+      "nothing": "No pairs match the filter.",
+      "notDuplicate": "Not a duplicate"
+    }
   },
   "critical": {
     "label": "Critical",

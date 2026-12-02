@@ -1603,7 +1603,23 @@
     "confirmDeclineTitle_one": "Avstå {{count}} förslag?",
     "confirmDeclineTitle_other": "Avstå {{count}} förslag?",
     "confirmConnectBody": "Alla öppna förslag som visas under ”{{group}}” kopplas. Varje koppling går att ta bort på objektet efteråt.",
-    "confirmDeclineBody": "Alla öppna förslag som visas under ”{{group}}” läggs åt sidan. Det går att ångra per rad."
+    "confirmDeclineBody": "Alla öppna förslag som visas under ”{{group}}” läggs åt sidan. Det går att ångra per rad.",
+    "adminAndSuperusers": "För administratörer och superanvändare",
+    "duplicates": {
+      "status": {
+        "mojlig": "Möjlig dubblett",
+        "atgardad": "Åtgärdad",
+        "inte": "Inte dubblett"
+      },
+      "gone": "Objektet finns inte längre",
+      "goneHelp": "Ett av objekten är borttaget eller arkiverat – paret är åtgärdat.",
+      "connections_one": "{{count}} koppling",
+      "connections_other": "{{count}} kopplingar",
+      "type": "Objekttyp",
+      "showing": "Visar {{shown}} av {{total}} par",
+      "nothing": "Inga par matchar filtret.",
+      "notDuplicate": "Inte dubblett"
+    }
   },
   "critical": {
     "label": "Kritisk",

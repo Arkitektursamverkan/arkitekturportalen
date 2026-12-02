@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Boolean, DateTime, String, Text, func, true
+from sqlalchemy import Boolean, DateTime, String, Text, false, func, true
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -27,9 +27,11 @@ class CustomReportORM(Base):
     key: Mapped[str] = mapped_column(String(80), primary_key=True)
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default="")
-    # What the rows mean and how they are shown. "kopplingsforslag" for now.
+    # What the rows mean and how they are shown. "kopplingsforslag" or "dubbletter".
     kind: Mapped[str] = mapped_column(String(30), nullable=False)
     admin_only: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=true())
+    # An admin_only report that the superusers may read too.
+    superusers: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
     # The rows, each with a stable `id`. A decision made in the report is
     # stored on its row (`beslut`) and survives a reload of the report.
     rows: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False, default=list)

@@ -9,8 +9,10 @@ export interface CustomReportMeta {
   key: string;
   title: string;
   description: string;
-  kind: "kopplingsforslag";
+  kind: "kopplingsforslag" | "dubbletter";
   admin_only: boolean;
+  /** An admin_only report that the superusers may read too. */
+  superusers?: boolean;
   antal: number;
   obeslutade: number;
   updated_at: string;
@@ -44,6 +46,22 @@ export interface ProposalRow {
 
 export interface CustomReport extends CustomReportMeta {
   rows: ProposalRow[];
+}
+
+/** One of the two objects of a possible duplicate; null when it is gone or archived. */
+export type DuplicateObject = (ProposalObject & { kopplingar: number }) | null;
+
+/** Two objects that may be one and the same (report kind "dubbletter"). */
+export interface DuplicateRow {
+  id: string;
+  a_id: string;
+  b_id: string;
+  grupp: string;
+  säkerhet: string;
+  motivering: string;
+  a: DuplicateObject;
+  b: DuplicateObject;
+  beslut?: { val: "avstå"; av: string | null; när: string };
 }
 
 export interface DecisionResult extends CustomReport {
