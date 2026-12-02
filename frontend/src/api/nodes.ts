@@ -57,6 +57,15 @@ export function useUpdateNodeFields() {
   });
 }
 
+/** Let the source's values replace what was edited here, at the next sync. */
+export function useDiscardLocalChanges() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiClient.delete<NodeRead>(`/nodes/${id}/local-changes`).then((r) => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: nodeKeys.all }),
+  });
+}
+
 export function useDeleteNode() {
   const qc = useQueryClient();
   return useMutation({

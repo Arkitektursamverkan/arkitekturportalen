@@ -67,6 +67,7 @@ from app.schemas.document_stamp import JourneyDocumentStatus, JourneyStatusRespo
 from app.schemas.edge import EdgeCreate, EdgeRead
 from app.schemas.node import NodeCreate, NodeRead, NodeUpdate
 from app.schemas.survey_logic import compute_visible_question_ids
+from app.services import local_changes
 
 log = structlog.get_logger(__name__)
 
@@ -108,6 +109,7 @@ def _node_to_read(n: NodeORM) -> NodeRead:
         is_structure=getattr(n, "is_structure", False),
         is_critical=bool(getattr(n, "is_critical", False)),
         attributes=n.attributes or {},
+        local_changes=getattr(n, "local_changes", None) or {},
         last_synced_at=n.last_synced_at,
         created_at=n.created_at,
         updated_at=n.updated_at,
@@ -288,7 +290,12 @@ class PostgresRepository(GraphRepository):
             log.info("node.created", id=str(orm.id), type=orm.type, name=orm.name)
             return _node_to_read(orm)
 
-    async def update_node(self, node_id: UUID, data: NodeUpdate, user_name: str | None = None) -> NodeRead | None:
+    async def update_node(
+        self, node_id: UUID, data: NodeUpdate, user_name: str | None = None, *, note_local: bool = False,
+    ) -> NodeRead | None:
+        """`note_local`: the edit is a person's, on an object whose sync
+        profile keeps such edits — note the changed fields so the sync leaves
+        them alone until the source has them (app.services.local_changes)."""
         async with self._session_factory() as s:
             row = await s.get(NodeORM, node_id)
             if not row:
@@ -300,6 +307,10 @@ class PostgresRepository(GraphRepository):
                     val = keep_own(row.attributes, val)
                 setattr(row, field, val)
             after = _node_snapshot(row)
+            if note_local:
+                changed = local_changes.changed_fields(before, after)
+                if changed:
+                    row.local_changes = local_changes.note(row.local_changes, changed, user_name)
             # A save that changes nothing is not a change: no audit row.
             if after != before:
                 row.updated_at = datetime.now(UTC)
@@ -308,6 +319,24 @@ class PostgresRepository(GraphRepository):
                     entity_name=row.name, entity_subtype=row.type,
                     snapshot_before=before, snapshot_after=after, user_name=user_name,
                 )
+            await s.commit()
+            await s.refresh(row)
+            return _node_to_read(row)
+
+    async def clear_local_changes(self, node_id: UUID, user_name: str | None = None) -> NodeRead | None:
+        """Forget what was edited here: the next sync puts the source's values back."""
+        async with self._session_factory() as s:
+            row = await s.get(NodeORM, node_id)
+            if not row:
+                return None
+            if row.local_changes:
+                await self._audit(
+                    s, "UPDATE", "node", node_id,
+                    entity_name=row.name, entity_subtype=row.type,
+                    snapshot_before={"local_changes": row.local_changes},
+                    snapshot_after={"local_changes": {}}, user_name=user_name,
+                )
+                row.local_changes = {}
             await s.commit()
             await s.refresh(row)
             return _node_to_read(row)
@@ -376,10 +405,21 @@ class PostgresRepository(GraphRepository):
             row = (await s.execute(q)).scalar_one_or_none()
             if row:
                 before = _node_snapshot(row)
-                row.name = data.name
-                row.description = data.description
                 # The source owns its attributes; what people filled in stays.
-                row.attributes = keep_own(row.attributes, data.attributes)
+                incoming = keep_own(row.attributes, data.attributes)
+                if row.local_changes:
+                    # … and so does a field edited here that the source does
+                    # not have yet.
+                    row.name, row.description, row.attributes, row.local_changes = local_changes.apply_incoming(
+                        name=row.name, description=row.description, attributes=row.attributes or {},
+                        local=row.local_changes,
+                        incoming_name=data.name, incoming_description=data.description,
+                        incoming_attributes=incoming,
+                    )
+                else:
+                    row.name = data.name
+                    row.description = data.description
+                    row.attributes = incoming
                 # A node reappearing in a sync means the source has it again —
                 # un-prune it, since the source pruning step (sync.py) archives
                 # nodes that drop out of a batch and relies on this to reverse it.

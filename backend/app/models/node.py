@@ -37,6 +37,9 @@ class NodeORM(Base, TimestampMixin):
     # in the portal, never touched by sync; the outage simulation highlights it.
     is_critical: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
     attributes: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    # Fields edited in the portal on a synced object, which the sync leaves
+    # alone until the source has the same value (app.services.local_changes).
+    local_changes: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict, server_default="{}")
     last_synced_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+- **Ändringar i portalen på ett synkat objekt kan stå kvar tills källan har dem.** En synk ersätter objektets namn, beskrivning och fält med källans, så en ändring gjord i portalen försvann vid nästa synk. En synkprofil har nu reglaget **Behåll ändringar gjorda i portalen** (Administration → Synkprofiler; av från början): när någon med rätt att ändra objektet ändrar ett fält noteras fältet, och synken låter det stå tills källan bär samma värde – för en källa som portalen skriver tillbaka till, genom Integrationsplattformens återskrivning. Objektets panel visar vilka fält som är **Ändrat här**, och **Återställ till källans värden** släpper ändringen. Installationens egna fält berörs inte; de har aldrig varit källans. Migrering 0079 (ny kolumn `local_changes` på objekten).
+
 ## 0.39.0 – 2026-12-02
 
 - **Enkät: ett textsvar kan bli en anteckning på objektet.** En textfråga kan märkas **Spara svaret som anteckning på objektet när svaret granskas**. När svaret markeras som granskat läggs de märkta textsvaren som en delad anteckning på det objekt svaret gäller, med enkätens namn, vem som svarade och datum – så att det den svarande skrev står där objektet läses och inte bara i enkäten. Ett svar vars text redan står i en anteckning på objektet läggs inte in igen. Valet görs per fråga, är avslaget från början och går att ändra även när enkäten samlar svar. Svar som redan är granskade påverkas inte. Ingen migrering.

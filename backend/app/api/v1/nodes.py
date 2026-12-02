@@ -8,13 +8,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel
 
 from app.access import ensure_visible, filter_nodes, get_optional_user, load_policy
+from app.api.v1.sync import keeps_local_changes
 from app.auth import CurrentUser
 from app.dal.postgres_repository import PostgresRepository
 from app.dependencies import get_repository, require_admin, require_user
 from app.domain_lists import LIST_KEY, clean_own_values
 from app.domain_lists import parse as parse_lists
 from app.models.node_deletion_log import NodeDeletionLogORM
-from app.schemas.common import NodeType
+from app.schemas.common import ExternalSource, NodeType
 from app.schemas.node import NodeCreate, NodeRead, NodeUpdate, OwnFieldValues
 from app.services import org_settings
 
@@ -89,7 +90,28 @@ async def update_node(node_id: UUID, data: NodeUpdate, user: CurrentUser = Depen
         new_parent = data.attributes.get("parent_id") or None
         if new_parent != (existing.attributes.get("parent_id") or None):
             policy.require_create(existing.type, new_parent)
-    node = await repo.update_node(node_id, data, user_name=_who(user))
+    note_local = existing.external_source != ExternalSource.NONE and keeps_local_changes(existing.external_id)
+    if note_local and isinstance(repo, PostgresRepository):
+        node = await repo.update_node(node_id, data, user_name=_who(user), note_local=True)
+    else:
+        node = await repo.update_node(node_id, data, user_name=_who(user))
+    if not node:
+        raise HTTPException(status_code=404, detail="Node not found")
+    return node
+
+
+@router.delete("/{node_id}/local-changes", response_model=NodeRead)
+async def discard_local_changes(node_id: UUID, user: CurrentUser = Depends(require_user)) -> NodeRead:
+    """Let the source's values replace what was edited here, at the next sync."""
+    repo = get_repository()
+    existing = await repo.get_node(node_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail="Node not found")
+    await ensure_visible(user, existing)
+    (await load_policy(user)).require_edit(existing)
+    if not isinstance(repo, PostgresRepository):
+        raise HTTPException(status_code=501, detail="Stöds inte av den här lagringen")
+    node = await repo.clear_local_changes(node_id, user_name=_who(user))
     if not node:
         raise HTTPException(status_code=404, detail="Node not found")
     return node

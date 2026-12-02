@@ -420,6 +420,11 @@
     }
   },
   "nodeDetail": {
+    "localChanges": "Ändrat här",
+    "localChangesHelp": "Fälten är ändrade i portalen och har inte nått källan än. Synken låter dem stå tills källan har samma värde.",
+    "localDiscard": "Återställ till källans värden",
+    "localName": "Namn",
+    "localDescription": "Beskrivning",
     "edit": "Redigera",
     "saveSuccess": "Ändringar sparade",
     "deleteTitle": "Ta bort objekt?",
@@ -1226,6 +1231,8 @@
     }
   },
   "sync": {
+    "keepLocal": "Behåll ändringar gjorda i portalen",
+    "keepLocalHelp": "Ett fält som ändras i portalen står kvar tills källan har samma värde – för en källa som portalen skriver tillbaka till. Av: källans värde ersätter ändringen vid nästa synk.",
     "arkflowTitle": "Processbilder från Arkitekten",
     "arkflowHint": "Hämtar processernas processbilder på nytt. Går automatiskt varannan timme – kör här när du just ändrat något i Arkitekten. Bara fastslagna versioner hämtas; ett utkast syns inte förrän det fastslagits.",
     "arkflowRun": "Hämta nu",

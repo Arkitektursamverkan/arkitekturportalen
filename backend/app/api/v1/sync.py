@@ -59,6 +59,10 @@ class SyncProfile(BaseModel):
     platform_api_key: str = ""
     mappings: list[dict] = Field(default_factory=list)  # [{source_field, target}]
     enabled: bool = True
+    # A field edited in the portal stands until the source has the same value
+    # (app.services.local_changes) — for a source the portal writes back to.
+    # Off: the source's value replaces the edit at the next sync, as before.
+    keep_local_changes: bool = False
 
 
 def _load_profiles() -> dict[str, SyncProfile]:
@@ -87,6 +91,13 @@ def is_masked(key: str) -> bool:
 
 def stored_profile(flow_id: str) -> SyncProfile | None:
     return _load_profiles().get(flow_id)
+
+
+def keeps_local_changes(external_id: str | None) -> bool:
+    """Whether the profile that syncs this object keeps edits made in the portal."""
+    flow_id = (external_id or "").split(":", 1)[0]
+    profile = stored_profile(flow_id) if flow_id else None
+    return bool(profile and profile.keep_local_changes)
 
 
 def _save_profiles(profiles: dict[str, SyncProfile]) -> None:

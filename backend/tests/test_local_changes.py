@@ -1,0 +1,125 @@
+"""Edits made in the portal to a synced object stand until the source has them."""
+import pytest
+
+from app.api.v1 import sync as sync_module
+from app.schemas.common import NodeType
+from app.schemas.node import NodeCreate
+from app.services import local_changes
+
+FLODE = "flode-lokalt"
+PROFIL = {"flow_id": FLODE, "node_type": "Application", "platform_api_key": "nyckel-1234",
+          "external_source_label": "SHAREPOINT"}
+
+
+@pytest.fixture(autouse=True)
+def _egna_profiler(tmp_path, monkeypatch):
+    monkeypatch.setattr(sync_module, "SYNC_PROFILES_PATH", tmp_path / "sync_profiles.json")
+    monkeypatch.setenv("INTEGRATION_PLATFORM_URL", "http://example.org")
+
+
+def _fran_kallan(namn="Girot", leverantor="Bankgirot", beskrivning="Betalningar"):
+    return NodeCreate(type=NodeType.APPLICATION, name=namn, description=beskrivning,
+                      attributes={"leverantör": leverantor, "status": "Aktivt"})
+
+
+async def _synka(repo, rad, **kw):
+    node, _ = await repo.upsert_node_by_external("SHAREPOINT", f"{FLODE}:{rad}", _fran_kallan(**kw))
+    return node
+
+
+async def _profil(client, api_headers, **kw):
+    r = await client.post("/api/v1/sync/profiles", json={**PROFIL, **kw}, headers=api_headers)
+    assert r.status_code == 200, r.text
+
+
+async def _andra(client, api_headers, node, **attribut):
+    r = await client.patch(
+        f"/api/v1/nodes/{node.id}",
+        json={"attributes": {**node.attributes, **attribut}},
+        headers=api_headers,
+    )
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+@pytest.mark.asyncio
+async def test_andringen_star_kvar_tills_kallan_har_samma_varde(client, api_headers, repo):
+    await _profil(client, api_headers, keep_local_changes=True)
+    node = await _synka(repo, 1)
+
+    andrad = await _andra(client, api_headers, node, leverantör="Bankgirot AB")
+    assert list(andrad["local_changes"]) == ["attr:leverantör"]
+
+    # Källan har kvar det gamla: ändringen står sig, och resten följer källan.
+    efter = await _synka(repo, 1, beskrivning="Betalningar och autogiro")
+    assert efter.attributes["leverantör"] == "Bankgirot AB"
+    assert efter.description == "Betalningar och autogiro"
+    assert list(efter.local_changes) == ["attr:leverantör"]
+
+    # Återskrivningen har nått källan: noteringen släpps …
+    framme = await _synka(repo, 1, leverantor="Bankgirot AB")
+    assert framme.local_changes == {}
+    # … och sedan är det källans värde som gäller igen.
+    senare = await _synka(repo, 1, leverantor="Bankgirocentralen")
+    assert senare.attributes["leverantör"] == "Bankgirocentralen"
+
+
+@pytest.mark.asyncio
+async def test_namn_och_beskrivning_skyddas_ocksa(client, api_headers, repo):
+    await _profil(client, api_headers, keep_local_changes=True)
+    node = await _synka(repo, 2)
+    r = await client.patch(f"/api/v1/nodes/{node.id}",
+                           json={"name": "Girolänken", "description": "Ny text"}, headers=api_headers)
+    assert sorted(r.json()["local_changes"]) == ["description", "name"]
+    efter = await _synka(repo, 2)
+    assert (efter.name, efter.description) == ("Girolänken", "Ny text")
+
+
+@pytest.mark.asyncio
+async def test_utan_installningen_galler_kallan_som_forut(client, api_headers, repo):
+    await _profil(client, api_headers)
+    node = await _synka(repo, 3)
+    andrad = await _andra(client, api_headers, node, leverantör="Bankgirot AB")
+    assert andrad["local_changes"] == {}
+    assert (await _synka(repo, 3)).attributes["leverantör"] == "Bankgirot"
+
+
+@pytest.mark.asyncio
+async def test_en_sparning_utan_andring_noterar_inget(client, api_headers, repo):
+    await _profil(client, api_headers, keep_local_changes=True)
+    node = await _synka(repo, 4)
+    assert (await _andra(client, api_headers, node))["local_changes"] == {}
+
+
+@pytest.mark.asyncio
+async def test_ett_tomt_falt_star_kvar_tomt(client, api_headers, repo):
+    await _profil(client, api_headers, keep_local_changes=True)
+    node = await _synka(repo, 5)
+    r = await client.patch(f"/api/v1/nodes/{node.id}",
+                           json={"attributes": {"status": "Aktivt"}}, headers=api_headers)
+    assert list(r.json()["local_changes"]) == ["attr:leverantör"]
+    assert "leverantör" not in (await _synka(repo, 5)).attributes
+
+
+@pytest.mark.asyncio
+async def test_aterstall_later_kallan_galla_igen(client, api_headers, repo):
+    await _profil(client, api_headers, keep_local_changes=True)
+    node = await _synka(repo, 6)
+    await _andra(client, api_headers, node, leverantör="Bankgirot AB")
+    r = await client.delete(f"/api/v1/nodes/{node.id}/local-changes", headers=api_headers)
+    assert r.status_code == 200 and r.json()["local_changes"] == {}
+    assert (await _synka(repo, 6)).attributes["leverantör"] == "Bankgirot"
+
+
+def test_samma_varde_trots_olika_skrivning():
+    assert local_changes.same(None, "")
+    assert local_changes.same(3, "3")
+    assert local_changes.same(3.0, "3")
+    assert local_changes.same("Anna  Andersson ", "Anna Andersson")
+    assert not local_changes.same("Ja", "Nej")
+
+
+def test_egna_falt_noteras_aldrig():
+    fore = {"name": "A", "attributes": {"x_egen": "1", "parent_id": "p1", "status": "Aktivt"}}
+    efter = {"name": "A", "attributes": {"x_egen": "2", "parent_id": "p2", "status": "Avvecklat"}}
+    assert local_changes.changed_fields(fore, efter) == ["attr:status"]
