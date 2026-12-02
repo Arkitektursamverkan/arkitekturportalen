@@ -93,6 +93,13 @@ export function getValidSourceTypes(targetType: NodeType): NodeType[] {
     .map(([sourceType]) => sourceType);
 }
 
+/** Whether an object of this type can take part in any connection at all.
+ *  Architecture principles and calendar events are objects too, but no
+ *  connection type reaches them – they do not belong among the things to connect. */
+export function canBeConnected(type: NodeType): boolean {
+  return getValidTargetTypes(type).length > 0 || getValidSourceTypes(type).length > 0;
+}
+
 // ── Attribute fields per node type ───────────────────────────────────────────
 // Defines which attribute keys each node type has, used in create form and detail panel.
 
