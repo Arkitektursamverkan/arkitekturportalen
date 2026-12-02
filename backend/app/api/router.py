@@ -36,6 +36,7 @@ from app.api.v1 import (
     node_content,
     nodes,
     nulaagesanalys,
+    object_proposals,
     org_settings,
     platform_import,
     principle_document,
@@ -65,6 +66,7 @@ api_router.include_router(access_admin.router)
 api_router.include_router(flags.router)
 api_router.include_router(change_proposals.node_router)
 api_router.include_router(change_proposals.router)
+api_router.include_router(object_proposals.router)
 api_router.include_router(calendar.router, dependencies=[Depends(modules.requires("calendar"))])
 api_router.include_router(directory.router)
 api_router.include_router(change_log.router, dependencies=[Depends(modules.requires("calendar"))])

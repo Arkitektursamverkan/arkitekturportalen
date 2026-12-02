@@ -13,6 +13,10 @@ from app.access import load_policy
 from app.api.v1.calendar import list_pending_events
 from app.api.v1.change_proposals import list_pending_proposals
 from app.api.v1.comments import subject_enabled
+from app.api.v1.object_proposals import (
+    ObjectProposalRead,
+    list_pending_object_proposals,
+)
 from app.auth import CurrentUser
 from app.dal.postgres_repository import PostgresRepository
 from app.dependencies import get_repository, require_editor
@@ -66,6 +70,7 @@ class NotificationsResponse(BaseModel):
     node_deletions: list[NodeDeletionEntry]
     surveys_pending_review: list[SurveyResponsePendingEntry]
     change_proposals: list[ChangeProposalRead]
+    object_proposals: list[ObjectProposalRead]
     calendar_proposals: list[CalendarEventRead]
 
 
@@ -203,5 +208,6 @@ async def get_admin_notifications(
             if policy.can_see(node.id, node.type)
         ],
         change_proposals=[p for p in await list_pending_proposals(repo) if policy.can_see(p.node_id, p.node_type)],
+        object_proposals=await list_pending_object_proposals(repo, policy),
         calendar_proposals=await list_pending_events(repo, policy) if modules.enabled("calendar") else [],
     )

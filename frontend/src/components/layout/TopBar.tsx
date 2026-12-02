@@ -44,6 +44,7 @@ const TopBar: React.FC = () => {
     (moduleOn("glossary") ? notifications?.glossary_requests.length ?? 0 : 0) +
     (notifications?.node_deletions.length ?? 0) +
     (notifications?.change_proposals?.length ?? 0) +
+    (notifications?.object_proposals?.length ?? 0) +
     (moduleOn("calendar") ? notifications?.calendar_proposals?.length ?? 0 : 0);
   const { data: mySurveys } = useMySurveys(moduleOn("surveys"));
   const pendingSurveyCount = (mySurveys ?? []).filter((r) => r.status === "pending" && r.survey_status === "open").length;
