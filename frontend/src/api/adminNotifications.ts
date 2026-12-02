@@ -1,3 +1,4 @@
+import type { ObjectProposal } from "./objectProposals";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "./client";
 import type { Comment } from "./comments";
@@ -38,6 +39,8 @@ export interface AdminNotifications {
   glossary_requests: GlossaryRequestEntry[];
   node_deletions: NodeDeletionEntry[];
   change_proposals: ChangeProposal[];
+  /** Proposed new objects, for the types the reader may add objects of. */
+  object_proposals?: ObjectProposal[];
   calendar_proposals: CalendarEvent[];
 }
 

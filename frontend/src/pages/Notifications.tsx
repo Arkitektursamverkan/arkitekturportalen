@@ -25,6 +25,10 @@ import {
   type HelpRequestEntry, type GlossaryRequestEntry, type NodeDeletionEntry,
 } from "@/api/adminNotifications";
 import { NODE_COLORS } from "@/config/graphConfig";
+import { NODE_ROUTE } from "@/utils/nodeRoutes";
+import SimilarObjects from "@/components/common/SimilarObjects";
+import { useResolveObjectProposal, type ObjectProposal } from "@/api/objectProposals";
+import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutlineOutlined";
 import {
   proposalFieldLabel, useResolveChangeProposal, type ChangeProposal,
 } from "@/api/changeProposals";
@@ -79,6 +83,7 @@ const Notifications: React.FC = () => {
   );
 
   const changeProposals = data.change_proposals ?? [];
+  const objectProposals = data.object_proposals ?? [];
   const calendarProposals = data.calendar_proposals ?? [];
   // Sections of a switched-off module are left out, and so are their counts.
   // The API leaves out comments whose module is off (principles and documents
@@ -86,7 +91,7 @@ const Notifications: React.FC = () => {
   const pendingComments = data.pending_comments;
   const glossaryRequests = moduleOn("glossary") ? data.glossary_requests : [];
   const shownCalendarProposals = moduleOn("calendar") ? calendarProposals : [];
-  const total = pendingComments.length + data.help_requests.length + glossaryRequests.length + data.node_deletions.length + changeProposals.length + shownCalendarProposals.length;
+  const total = pendingComments.length + data.help_requests.length + glossaryRequests.length + data.node_deletions.length + changeProposals.length + objectProposals.length + shownCalendarProposals.length;
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
@@ -100,6 +105,22 @@ const Notifications: React.FC = () => {
           </Typography>
         </Box>
       </Stack>
+
+      <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 1 }}>
+        <AddCircleOutlineIcon color="primary" />
+        <Typography variant="h6">Förslag på nya objekt ({objectProposals.length})</Typography>
+      </Stack>
+      {objectProposals.length === 0 ? (
+        <Typography variant="body2" sx={{ color: "text.secondary", mb: 4 }}>
+          Inga förslag på nya objekt väntar.
+        </Typography>
+      ) : (
+        <Stack spacing={1.5} sx={{ mb: 4 }}>
+          {objectProposals.map((p) => (
+            <ObjectProposalCard key={p.id} proposal={p} />
+          ))}
+        </Stack>
+      )}
 
       <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 1 }}>
         <EditNoteIcon color="primary" />
@@ -510,14 +531,69 @@ const NodeDeletionCard: React.FC<{ entry: NodeDeletionEntry }> = ({ entry }) => 
   );
 };
 
-const NODE_ROUTE: Record<string, string> = {
-  Process: "/processes",
-  Application: "/systems",
-  InformationObject: "/info-objects",
-  InformationSource: "/info-sources",
-  TechnologyComponent: "/tech-components",
-  Server: "/servers",
-  ServerService: "/server-services",
+/**
+ * Ett förslag på ett NYTT objekt, från någon som inte själv får lägga till.
+ * Godkänn skapar objektet (med namn och beskrivning ur förslaget – resten
+ * fylls i på objektet efteråt); Avslå skapar ingenting. Innan dess visas vad
+ * som redan heter något liknande.
+ */
+const ObjectProposalCard: React.FC<{ proposal: ObjectProposal }> = ({ proposal: p }) => {
+  const { t } = useTranslation();
+  const resolve = useResolveObjectProposal();
+  const [note, setNote] = useState("");
+  const color = (NODE_COLORS as Record<string, string>)[p.node_type] ?? "#999";
+  const act = (outcome: "approved" | "rejected") =>
+    resolve.mutate({ id: p.id, outcome, note: note.trim() || null });
+
+  return (
+    <Card variant="outlined" sx={{ borderLeft: "4px solid #2e7d32" }}>
+      <CardContent>
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 0.5, flexWrap: "wrap" }}>
+          <Box sx={{ width: 10, height: 10, borderRadius: "50%", bgcolor: color, flexShrink: 0 }} />
+          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>{p.name}</Typography>
+          <Chip size="small" label={t(`nodeTypes.${p.node_type}`)} variant="outlined" sx={{ fontSize: 11, borderColor: color, color }} />
+          <Box sx={{ flex: 1 }} />
+          <Typography variant="caption" sx={{ color: "text.secondary" }}>
+            {p.proposed_by ?? "okänd"} · {new Date(p.created_at).toLocaleString("sv-SE")}
+          </Typography>
+        </Stack>
+        {p.description && (
+          <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", my: 1 }}>{p.description}</Typography>
+        )}
+        {p.comment && (
+          <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", my: 1, color: "text.secondary" }}>
+            Motivering: {p.comment}
+          </Typography>
+        )}
+        <SimilarObjects type={p.node_type} name={p.name} exclude={p.id} />
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ alignItems: { sm: "center" }, mt: 1.5 }}>
+          <TextField
+            size="small" fullWidth
+            placeholder="Anteckning till den som föreslog (valfritt)"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+          <Button size="small" color="inherit" disabled={resolve.isPending} onClick={() => act("rejected")} startIcon={<BlockIcon />}>
+            Avslå
+          </Button>
+          <Tooltip title="Objektet skapas med namnet och beskrivningen ur förslaget.">
+            <span>
+              <Button
+                size="small" variant="contained" disabled={resolve.isPending}
+                onClick={() => act("approved")} startIcon={<CheckCircleOutlineIcon />}
+                sx={{ whiteSpace: "nowrap" }}
+              >
+                Godkänn och skapa
+              </Button>
+            </span>
+          </Tooltip>
+        </Stack>
+        {resolve.isError && (
+          <Alert severity="error" sx={{ mt: 1 }}>{(resolve.error as Error)?.message ?? "Kunde inte avgöra förslaget"}</Alert>
+        )}
+      </CardContent>
+    </Card>
+  );
 };
 
 /**

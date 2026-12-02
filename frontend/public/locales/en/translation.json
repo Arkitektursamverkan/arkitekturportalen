@@ -438,6 +438,21 @@
     "deleteEdgeTitle": "Delete connection?",
     "deleteEdgeBody": "Are you sure you want to delete the \"{{type}}\" connection? This cannot be undone."
   },
+  "similar": {
+    "title": "Is it already there? These have similar names:",
+    "pending": "proposed, awaiting a decision",
+    "notAmong": "What I want to add is none of these"
+  },
+  "propose": {
+    "button": "Propose new",
+    "title": "Propose a new {{type}}",
+    "intro": "The proposal goes to an administrator or superuser, who approves or rejects it. The object is added only once the proposal is approved.",
+    "comment": "Reason",
+    "commentHelp": "Why should it be added? Helps whoever decides.",
+    "send": "Send proposal",
+    "sent": "The proposal has been sent. An administrator or superuser decides.",
+    "failed": "The proposal could not be sent"
+  },
   "common": {
     "new": "New",
     "loading": "Loading...",

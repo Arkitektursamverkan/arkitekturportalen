@@ -7,6 +7,9 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+- **Finns den redan? – koll när ett objekt läggs till.** När namnet skrivs in, i formuläret *Skapa* och i ett förslag, visas de objekt av samma typ som redan heter något liknande (annan stavning, skiljetecken, ett namn som ingår i ett annat) och de förslag som väntar på beslut. Det är ett råd till den som skriver, inget hinder.
+- **Föreslå ett nytt objekt.** Den som inte själv får lägga till objekt har knappen **Föreslå ny** på objektlistorna: namn, beskrivning och en motivering. Dyker något liknande upp intygar den som föreslår att det inte är något av dem innan förslaget skickas. Förslaget hamnar under *Meddelanden* hos de administratörer och superanvändare som får lägga till objekt av typen; **Godkänn och skapa** skapar objektet, **Avslå** gör det inte. Den som föreslog kan ta tillbaka ett förslag som inte är avgjort. Migrering 0080 (ny tabell `ea_object_proposals`).
+
 - **Ett objekt skapat i portalen kan få en rad i källan.** När ett objekt skapas (eller ändras) i portalen och en synkprofil för dess typ har en återskrivnings-webhook anropas den, så att Integrationsplattformens återskrivning kan skapa objektets rad i källan (plattformen 0.17.0, `create` i flödets `write`-block). Plattformen talar sedan om vilken rad objektet fick (`POST /nodes/{id}/source`, bara för administratör eller tjänstenyckeln): objektet knyts till synkprofilen, och nästa synk känner igen raden som just det objektet i stället för att läsa in en dubblett. Bara ett objekt utan källa kan knytas, och bara till en rad som inget annat objekt har.
 
 - **Knappen Ny på varje objektlista.** Listorna över applikationer, processer, informationsobjekt, informationskällor, teknikkomponenter och servertjänster har knappen **Ny** i rubriken, för den som får lägga till objekt av den typen. Den öppnar det vanliga formuläret (*Skapa*) med typen förvald.

@@ -438,6 +438,21 @@
     "deleteEdgeTitle": "Ta bort koppling?",
     "deleteEdgeBody": "Är du säker på att du vill ta bort kopplingen \"{{type}}\"? Åtgärden kan inte ångras."
   },
+  "similar": {
+    "title": "Finns den redan? Det här heter något liknande:",
+    "pending": "föreslagen, väntar på beslut",
+    "notAmong": "Det jag vill lägga till är inte något av dessa"
+  },
+  "propose": {
+    "button": "Föreslå ny",
+    "title": "Föreslå ny {{type}}",
+    "intro": "Förslaget går till en administratör eller superanvändare, som godkänner eller avslår det. Objektet läggs till först när förslaget är godkänt.",
+    "comment": "Motivering",
+    "commentHelp": "Varför ska den läggas till? Hjälper den som beslutar.",
+    "send": "Skicka förslag",
+    "sent": "Förslaget är skickat. En administratör eller superanvändare avgör det.",
+    "failed": "Förslaget gick inte att skicka"
+  },
   "common": {
     "new": "Ny",
     "loading": "Laddar...",

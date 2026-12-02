@@ -31,6 +31,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
+import SimilarObjects from "@/components/common/SimilarObjects";
 import { useCreateNode, useNodes } from "@/api/nodes";
 import { useCreateEdge } from "@/api/edges";
 import { useQueryClient } from "@tanstack/react-query";
@@ -295,8 +296,10 @@ const CreateNode: React.FC = () => {
           <TextField
             fullWidth size="small" label={t("common.name")} required
             value={name} onChange={(e) => setName(e.target.value)}
-            sx={{ mb: 2 }}
           />
+          {/* Finns den redan? Råd till den som skriver – inte ett hinder. */}
+          {!created && <SimilarObjects type={nodeType} name={name} />}
+          <Box sx={{ mb: 2 }} />
           <TextField
             fullWidth size="small" label={t("common.description")} multiline minRows={2}
             value={description} onChange={(e) => setDescription(e.target.value)}
