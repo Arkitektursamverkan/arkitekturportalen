@@ -104,7 +104,13 @@ const CreateNode: React.FC = () => {
   // otherwise the same, and the type can still be changed in it.
   const [searchParams] = useSearchParams();
   const asked = searchParams.get("type") as NodeType | null;
-  const [nodeType, setNodeType] = useState<NodeType>(asked && asked in ATTR_FIELDS ? asked : "Application");
+  // The type asked for when the user may add it; otherwise the first type
+  // they may add – never a form for a type the save would refuse.
+  const allowed = useRoleStore((st) => st.typeAccess);
+  const firstAllowed = NODE_TYPES.find((nt) => allowed[nt] === "edit") ?? "Application";
+  const [nodeType, setNodeType] = useState<NodeType>(
+    asked && asked in ATTR_FIELDS && allowed[asked] === "edit" ? asked : firstAllowed,
+  );
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [attrs, setAttrs] = useState<Record<string, string>>({});

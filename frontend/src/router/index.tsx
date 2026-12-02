@@ -3,7 +3,7 @@ import { Route, Routes, Navigate, useLocation } from "react-router-dom";
 import { Alert, Box } from "@mui/material";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import { useModules } from "@/api/orgSettings";
-import { useRoleStore } from "@/store/roleStore";
+import { canCreateSomething, useRoleStore } from "@/store/roleStore";
 
 const Home = lazy(() => import("@/pages/Home"));
 const ProcessExplorer = lazy(() => import("@/pages/ProcessExplorer"));
@@ -95,6 +95,18 @@ const EditorRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return <>{children}</>;
 };
 
+/**
+ * The form for adding an object: for whoever may add objects of some type –
+ * by role or by a grant (roleStore: canCreateSomething). It was the editors'
+ * only, so a user whose group maintains a type got the **Ny** button on the
+ * list and was sent to the start page by it.
+ */
+const CreatorRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const may = useRoleStore(canCreateSomething);
+  if (!may) return <Navigate to="/" replace />;
+  return <>{children}</>;
+};
+
 /** A page under a switched-off module (config/modules.ts) is not shown, even
  * from a bookmark or an old link. */
 const ModuleGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -150,7 +162,7 @@ const AppRouter: React.FC = () => (
         <Route path="/solution-sketches/:id/sammanstallning" element={<SolutionSketchPrint />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/connections" element={<EditorRoute><Connections /></EditorRoute>} />
-        <Route path="/create" element={<EditorRoute><CreateNode /></EditorRoute>} />
+        <Route path="/create" element={<CreatorRoute><CreateNode /></CreatorRoute>} />
         <Route path="/import" element={<AdminRoute><ImportCSV /></AdminRoute>} />
         <Route path="/platform-import" element={<AdminRoute><PlatformImport /></AdminRoute>} />
         <Route path="/data-management" element={<AdminRoute><DataManagement /></AdminRoute>} />

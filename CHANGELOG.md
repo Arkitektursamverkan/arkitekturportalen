@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+- **Rättat: knappen Ny ledde till startsidan för den som fått rätten genom en grupp.** Formuläret *Skapa objekt* släppte bara in superanvändare och administratörer. En användare som får lägga till en objekttyp genom en grupp eller en egen behörighet såg knappen **Ny** på listan men skickades till startsidan. Formuläret, menyvalet och knappen frågar nu samma sak – får användaren lägga till objekt av någon typ – och formuläret öppnas med den typ man valde.
+
 ## 0.43.0 – 2026-12-02
 
 - **Förslag på värden som redan används.** Ett formulärfält kan anges som `suggest` (`form_fields` i listinställningarna): fältet är fritext, men medan man skriver föreslås de värden andra objekt redan har i fältet, de vanligaste först (`GET /nodes/attribute-values?key=`) – så att samma leverantör skrivs på samma sätt. Ett nytt värde går fortfarande att skriva in.

@@ -46,7 +46,7 @@ import BannerStack from "./BannerStack";
 import SurveyNagDialog from "./SurveyNagDialog";
 import RandomSurveyDialog from "./RandomSurveyDialog";
 import { useUiStore } from "@/store/uiStore";
-import { useRoleStore } from "@/store/roleStore";
+import { canCreateSomething, useRoleStore } from "@/store/roleStore";
 import { publishedDate, usePublishedReports } from "@/api/publishedReports";
 import { useCustomReports } from "@/api/customReports";
 import { useWorkspaces } from "@/api/workspaces";
@@ -220,6 +220,7 @@ const AppShell: React.FC<Props> = ({ children }) => {
   const { t, i18n } = useTranslation();
   const { sidebarOpen } = useUiStore();
   const { isAdmin, isEditor, serverAccess } = useRoleStore();
+  const mayCreate = useRoleStore(canCreateSomething);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -345,6 +346,8 @@ const AppShell: React.FC<Props> = ({ children }) => {
       if (!pathEnabled(i.path)) return false;
       if (i.serversOnly && serverAccess === "none") return false;
       if (i.adminOnly) return isAdmin;
+      // Skapa objekt is for whoever may add some type, whatever their role.
+      if (i.path === "/create") return mayCreate;
       if (i.editorOnly) return isEditor;
       return true;
     });
