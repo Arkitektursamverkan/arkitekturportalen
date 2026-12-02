@@ -2,7 +2,8 @@
  * One of the installation's own reports (`/reports/egna/:key`).
  *
  * The content is loaded as data by the installation; the page only knows how
- * to show a report KIND. There is one so far:
+ * to show a report KIND. Suggested connections are shown here; possible
+ * duplicates in DuplicateReport.tsx.
  *
  * **Kopplingsförslag** – suggested connections. Nothing is connected until an
  * administrator presses **Koppla** on a row (or on a whole group); **Avstå**
@@ -28,6 +29,7 @@ import { useCustomReport, useDecide, type ProposalRow } from "@/api/customReport
 import { NODE_COLORS } from "@/config/graphConfig";
 import { useRoleStore } from "@/store/roleStore";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
+import DuplicateReport from "./DuplicateReport";
 import type { NodeType } from "@/types/graph";
 
 /** The row carries a description that Koppla writes onto the connection. */
@@ -82,7 +84,7 @@ function Objekt({ o, saknas }: { o: ProposalRow["source"]; saknas: string }) {
   );
 }
 
-const CustomReport: React.FC = () => {
+const ProposalReport: React.FC = () => {
   const { key } = useParams<{ key: string }>();
   const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
@@ -227,7 +229,9 @@ const CustomReport: React.FC = () => {
             </ToggleButton>
           ))}
         </ToggleButtonGroup>
-        {report.admin_only && <Chip size="small" variant="outlined" label={t("customReports.adminOnly")} />}
+        {report.admin_only && (
+          <Chip size="small" variant="outlined" label={t(report.superusers ? "customReports.adminAndSuperusers" : "customReports.adminOnly")} />
+        )}
       </Stack>
 
       <Stack direction="row" spacing={1} useFlexGap sx={{ mb: 2, alignItems: "center", flexWrap: "wrap" }}>
@@ -454,6 +458,14 @@ const CustomReport: React.FC = () => {
       </Dialog>
     </Box>
   );
+};
+
+/** The page: which report kind it is decides what shows it. */
+const CustomReport: React.FC = () => {
+  const { key } = useParams<{ key: string }>();
+  const { data: report, isLoading } = useCustomReport(key);
+  if (isLoading) return <LoadingSpinner />;
+  return report?.kind === "dubbletter" ? <DuplicateReport /> : <ProposalReport />;
 };
 
 export default CustomReport;
