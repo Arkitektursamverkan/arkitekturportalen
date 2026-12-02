@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+## 0.39.0 – 2026-12-02
+
 - **Enkät: ett textsvar kan bli en anteckning på objektet.** En textfråga kan märkas **Spara svaret som anteckning på objektet när svaret granskas**. När svaret markeras som granskat läggs de märkta textsvaren som en delad anteckning på det objekt svaret gäller, med enkätens namn, vem som svarade och datum – så att det den svarande skrev står där objektet läses och inte bara i enkäten. Ett svar vars text redan står i en anteckning på objektet läggs inte in igen. Valet görs per fråga, är avslaget från början och går att ändra även när enkäten samlar svar. Svar som redan är granskade påverkas inte. Ingen migrering.
 
 ## 0.38.0 – 2026-12-01
