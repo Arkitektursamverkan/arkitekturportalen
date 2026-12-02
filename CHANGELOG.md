@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+- **Förslag på värden som redan används.** Ett formulärfält kan anges som `suggest` (`form_fields` i listinställningarna): fältet är fritext, men medan man skriver föreslås de värden andra objekt redan har i fältet, de vanligaste först (`GET /nodes/attribute-values?key=`) – så att samma leverantör skrivs på samma sätt. Ett nytt värde går fortfarande att skriva in.
+
 - **Personfältet säger att man ska skriva.** Ett tomt personfält visar texten *Skriv ett namn för att söka i katalogen* – träffarna kommer först när minst två bokstäver är skrivna, och det syntes inte.
 
 ## 0.42.0 – 2026-12-02

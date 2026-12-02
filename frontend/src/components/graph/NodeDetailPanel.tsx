@@ -527,6 +527,7 @@ const NodeDetail: React.FC<NodeDetailProps> = ({ node, navigate, t, isAdmin, isE
             const definedKeys = new Set(definedFields.map((f) => f.key));
             const optionsOf = new Map(definedFields.map((f) => [f.key, f.options]));
             const personKeys = new Set(definedFields.filter((f) => f.person).map((f) => f.key));
+            const suggestKeys = new Set(definedFields.filter((f) => f.suggest).map((f) => f.key));
             // Show defined fields first (always), then any extra stored attrs
             const extraKeys = Object.keys(attrs).filter(
               (k) => k !== "parent_id" && k !== LIST_KEY && !definedKeys.has(k) && !isOwnField(k),
@@ -553,6 +554,7 @@ const NodeDetail: React.FC<NodeDetailProps> = ({ node, navigate, t, isAdmin, isE
                       fullWidth variant="standard" size="small" value={attrs[k] ?? ""}
                       options={optionsOf.get(k)}
                       person={personKeys.has(k)}
+                      suggest={suggestKeys.has(k) ? k : undefined}
                       outsideLabel={t("nodeDetail.notAmongChoices")}
                       onChange={(v) => setAttrs((prev) => ({ ...prev, [k]: v }))}
                       sx={{ "& .MuiInputBase-input": { fontSize: 12, py: 0 } }}

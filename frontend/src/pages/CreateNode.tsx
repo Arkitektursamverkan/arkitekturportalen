@@ -343,7 +343,7 @@ const CreateNode: React.FC = () => {
                 {t("createNode.attributes")}
               </Typography>
               <Stack spacing={1.5}>
-                {attrFields.map(({ key, labelKey, options, person }) => (
+                {attrFields.map(({ key, labelKey, options, person, suggest }) => (
                   <FieldInput
                     key={key}
                     fullWidth size="small"
@@ -351,6 +351,7 @@ const CreateNode: React.FC = () => {
                     value={attrs[key] ?? ""}
                     options={options}
                     person={person}
+                    suggest={suggest ? key : undefined}
                     onChange={(v) => setAttr(key, v)}
                   />
                 ))}
