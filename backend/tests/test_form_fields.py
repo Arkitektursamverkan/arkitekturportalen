@@ -67,3 +67,19 @@ async def test_personuppslag_i_katalogen(client, api_headers, repo):
     # Ett tecken är för lite att söka på, och utan inloggning ges ingenting.
     assert (await client.get("/api/v1/directory/people", params={"q": "a"}, headers=api_headers)).json() == []
     assert (await client.get("/api/v1/directory/people", params={"q": "anna"})).status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_varden_som_redan_anvands_foreslas(client, api_headers):
+    for namn, lev in (("App 1", "Aareon"), ("App 2", "aareon "), ("App 3", "Microsoft"), ("App 4", "Aareon")):
+        r = await client.post("/api/v1/nodes", json={"type": "Application", "name": f"Förslag {namn}",
+                                                     "attributes": {"leverantör_prov": lev}}, headers=api_headers)
+        assert r.status_code == 201, r.text
+    await client.post("/api/v1/nodes", json={"type": "TechnologyComponent", "name": "Förslag TK",
+                                             "attributes": {"leverantör_prov": "Microsoft"}}, headers=api_headers)
+    r = await client.get("/api/v1/nodes/attribute-values", params={"key": "leverantör_prov"}, headers=api_headers)
+    assert r.status_code == 200, r.text
+    # Vanligast först; olika skrivningar av samma värde räknas som ett; över objekttyperna.
+    assert r.json() == ["Aareon", "Microsoft"]
+    assert (await client.get("/api/v1/nodes/attribute-values", params={"key": "finns_inte"}, headers=api_headers)).json() == []
+    assert (await client.get("/api/v1/nodes/attribute-values", params={"key": "leverantör_prov"})).status_code == 401

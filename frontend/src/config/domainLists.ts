@@ -47,7 +47,8 @@ export interface FieldLabels {
 export interface FormField {
   key: string;
   /** "person": looked up in the directory; the person's name is stored. */
-  type: "text" | "choice" | "person";
+  /** "suggest": free text, offering the values other objects already have. */
+  type: "text" | "choice" | "person" | "suggest";
   options: string[];
 }
 
@@ -76,6 +77,8 @@ export interface ShownField {
   options?: string[];
   /** The field takes a person: the form looks the name up in the directory. */
   person?: boolean;
+  /** Free text, with the values already in use offered while typing. */
+  suggest?: boolean;
 }
 
 /**
@@ -99,9 +102,10 @@ export function shownFields(
   return [
     ...standard.filter((f) => !hidden.has(f.key)).map((f) => ({
       key: f.key, labelKey: f.labelKey, options: options(f.key), person: byKey.get(f.key)?.type === "person",
+      suggest: byKey.get(f.key)?.type === "suggest",
     })),
     ...declared.filter((f) => !standardKeys.has(f.key)).map((f) => ({
-      key: f.key, options: options(f.key), person: f.type === "person",
+      key: f.key, options: options(f.key), person: f.type === "person", suggest: f.type === "suggest",
     })),
   ];
 }

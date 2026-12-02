@@ -11,6 +11,10 @@ vi.mock("@/api/directory", () => ({
   }),
 }));
 
+vi.mock("@/api/nodes", () => ({
+  useAttributeValues: () => ({ data: ["Aareon", "Microsoft"] }),
+}));
+
 const Fält: React.FC = () => {
   const [v, setV] = useState("");
   return <FieldInput label="Ägare" person value={v} onChange={setV} />;
@@ -25,5 +29,22 @@ describe("personfältet", () => {
     await waitFor(() => expect(screen.getByText("David Berg")).toBeTruthy(), { timeout: 2000 });
     fireEvent.click(screen.getByText("David Berg"));
     expect((input as HTMLInputElement).value).toBe("David Berg");
+  });
+
+  it("ett fält med förslag visar värden som redan används, och tar emot ett nytt", async () => {
+    const Lev: React.FC = () => {
+      const [v, setV] = useState("");
+      return <FieldInput label="Leverantör" suggest="leverantör" value={v} onChange={setV} />;
+    };
+    render(<Lev />);
+    const input = screen.getByLabelText("Leverantör") as HTMLInputElement;
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "aa" } });
+    await waitFor(() => expect(screen.getByText("Aareon")).toBeTruthy());
+    expect(screen.queryByText("Microsoft")).toBeNull();
+    fireEvent.click(screen.getByText("Aareon"));
+    expect(input.value).toBe("Aareon");
+    fireEvent.change(input, { target: { value: "Ny leverantör AB" } });
+    expect(input.value).toBe("Ny leverantör AB");
   });
 });

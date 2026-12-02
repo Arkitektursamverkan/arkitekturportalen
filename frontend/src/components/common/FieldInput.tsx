@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Autocomplete, Box, MenuItem, TextField, Typography, type TextFieldProps } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { usePeopleSearch } from "@/api/directory";
+import { useAttributeValues } from "@/api/nodes";
 
 type Shared = Omit<TextFieldProps, "onChange" | "value" | "select"> & {
   value: string;
@@ -47,6 +48,25 @@ const PersonInput: React.FC<Shared> = ({ value, onChange, ...rest }) => {
 };
 
 /**
+ * Free text that offers the values other objects already have in the field –
+ * so that the same supplier is written the same way. Anything else can still
+ * be typed.
+ */
+const SuggestInput: React.FC<Shared & { attribute: string }> = ({ value, onChange, attribute, ...rest }) => {
+  const { data = [] } = useAttributeValues(attribute);
+  return (
+    <Autocomplete
+      freeSolo fullWidth={rest.fullWidth} size="small"
+      options={data}
+      inputValue={value}
+      onInputChange={(_e, v, reason) => { if (reason !== "reset") onChange(v); }}
+      onChange={(_e, v) => { if (v) onChange(v); }}
+      renderInput={(params) => <TextField {...params} {...rest} />}
+    />
+  );
+};
+
+/**
  * One field in a form: free text, a list to pick from when the field has
  * fixed choices, or a directory look-up when it takes a person. A value the
  * object already has stays selectable even if it is not among the choices (a
@@ -56,11 +76,16 @@ const FieldInput: React.FC<
   Shared & {
     options?: string[];
     person?: boolean;
+    /** The attribute whose values in use are offered while typing. */
+    suggest?: string;
     /** Shown after a value that is not among the choices. */
     outsideLabel?: string;
   }
-> = ({ value, options, person, onChange, outsideLabel = "", ...rest }) => {
+> = ({ value, options, person, suggest, onChange, outsideLabel = "", ...rest }) => {
   if (person) return <PersonInput value={value} onChange={onChange} {...rest} />;
+  if (suggest && (!options || options.length === 0)) {
+    return <SuggestInput value={value} onChange={onChange} attribute={suggest} {...rest} />;
+  }
   if (!options || options.length === 0) {
     return <TextField {...rest} value={value} onChange={(e) => onChange(e.target.value)} />;
   }

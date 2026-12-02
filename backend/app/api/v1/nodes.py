@@ -80,6 +80,33 @@ def _ask_for_row(node: NodeRead) -> None:
             writeback_trigger.request(*target)
 
 
+@router.get("/attribute-values", response_model=list[str])
+async def attribute_values(
+    key: str = Query(..., min_length=1, max_length=100),
+    limit: int = Query(300, ge=1, le=1000),
+    user: CurrentUser = Depends(require_user),
+) -> list[str]:
+    """The values a field already has on the objects the caller may see, most
+    used first — what a form offers while a value is typed, so that the same
+    supplier is not spelt three ways. Across object types: a supplier of an
+    application is the same supplier on a technology component."""
+    repo = get_repository()
+    nodes = await filter_nodes(user, await repo.list_nodes(limit=10_000))
+    counts: dict[str, int] = {}
+    shown: dict[str, str] = {}
+    for n in nodes:
+        value = (n.attributes or {}).get(key)
+        if n.archived or not isinstance(value, str):
+            continue
+        text = " ".join(value.split())
+        if not text or len(text) > 200:
+            continue
+        counts[text.casefold()] = counts.get(text.casefold(), 0) + 1
+        shown.setdefault(text.casefold(), text)
+    ordered = sorted(counts, key=lambda k: (-counts[k], k))
+    return [shown[k] for k in ordered[:limit]]
+
+
 @router.get("/{node_id}", response_model=NodeRead)
 async def get_node(node_id: UUID, user: CurrentUser | None = Depends(get_optional_user)) -> NodeRead:
     repo = get_repository()

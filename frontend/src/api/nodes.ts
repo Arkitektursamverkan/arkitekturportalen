@@ -57,6 +57,16 @@ export function useUpdateNodeFields() {
   });
 }
 
+/** The values a field already has on other objects, most used first. */
+export function useAttributeValues(key: string | undefined) {
+  return useQuery({
+    queryKey: [...nodeKeys.all, "attribute-values", key ?? ""],
+    queryFn: async () => (await apiClient.get<string[]>("/nodes/attribute-values", { params: { key } })).data,
+    enabled: Boolean(key),
+    staleTime: 60_000,
+  });
+}
+
 /** Let the source's values replace what was edited here, at the next sync. */
 export function useDiscardLocalChanges() {
   const qc = useQueryClient();

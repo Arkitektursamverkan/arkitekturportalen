@@ -190,7 +190,9 @@ class FormField(BaseModel):
     key: str = Field(min_length=1, max_length=100)
     # "person": the form looks the name up in the directory (the people read
     # from Entra ID) and stores the person's name, as the source has it.
-    type: Literal["text", "choice", "person"] = "text"
+    # "suggest": free text, with the values other objects already have in the
+    # field offered while typing (a supplier is spelt the way it was last time).
+    type: Literal["text", "choice", "person", "suggest"] = "text"
     options: list[str] = Field(default_factory=list, max_length=500)
 
     @field_validator("key")
