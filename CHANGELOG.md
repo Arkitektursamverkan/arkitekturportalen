@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+## 0.44.0 – 2026-12-02
+
 - **Nytt: egna rapporter av typen Dubbletter.** En installation kan läsa in en lista över par av objekt som kan vara samma sak (`kind: "dubbletter"`, raderna `a_id`/`b_id` med grupp, säkerhet och motivering). Sidan visar paren med objektens typ och antal kopplingar, länkar till objekten och låter en administratör lägga ett par åt sidan som *Inte dubblett*. Ett par där det ena objektet tagits bort eller arkiverats räknas som åtgärdat. Rapporten slår inte ihop något.
 - **Nytt: en egen rapport kan visas för superanvändare.** Med `superusers: true` läser även superanvändare en rapport som annars bara är för administratörer. Beslut och inläsning kräver fortfarande en administratör. (Migrering 0081.)
 
