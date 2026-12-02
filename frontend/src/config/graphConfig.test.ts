@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { edgeDescriptionKey, edgeTypeKey, getValidEdgeTypes, getValidTargetTypes } from "./graphConfig";
+import { canBeConnected, edgeDescriptionKey, edgeTypeKey, getValidEdgeTypes, getValidTargetTypes } from "./graphConfig";
+import type { NodeType } from "@/types/graph";
 
 describe("kopplingar mellan applikationer", () => {
   it("en applikation kan integrera med eller innehålla en annan (komponent)", () => {
@@ -33,5 +34,18 @@ describe("kopplingens beskrivning", () => {
   it("komponenten får sin egen beskrivning, andra kopplingar sin typs", () => {
     expect(edgeDescriptionKey("CONTAINS", "Application", "Application")).toBe("edgeTypeDescriptions.HAS_COMPONENT");
     expect(edgeDescriptionKey("CONTAINS", "Application", "InformationSource")).toBe("edgeTypeDescriptions.CONTAINS");
+  });
+});
+
+describe("vad som går att koppla", () => {
+  it("REGRESSION: arkitekturprinciper och kalenderhändelser hör inte hemma bland kopplingarna", () => {
+    expect(canBeConnected("ArchitecturePrinciple" as NodeType)).toBe(false);
+    expect(canBeConnected("CalendarEvent" as NodeType)).toBe(false);
+  });
+
+  it("objekten i arkitekturen går att koppla", () => {
+    for (const type of ["Process", "Application", "InformationObject", "InformationSource", "TechnologyComponent", "Server", "ServerService"] as const) {
+      expect(canBeConnected(type)).toBe(true);
+    }
   });
 });

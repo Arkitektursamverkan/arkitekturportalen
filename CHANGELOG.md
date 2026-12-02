@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+- **Rättat: arkitekturprinciper låg bland objekten på sidan Kopplingar.** Listorna för källa och mål, filtret och den visuella vyn visade alla objekt, även dem som ingen kopplingstyp når – arkitekturprinciper och kalenderhändelser. Sidan visar nu bara objekt som går att koppla.
+
 ## 0.43.1 – 2026-12-02
 
 - **Rättat: knappen Ny ledde till startsidan för den som fått rätten genom en grupp.** Formuläret *Skapa objekt* släppte bara in superanvändare och administratörer. En användare som får lägga till en objekttyp genom en grupp eller en egen behörighet såg knappen **Ny** på listan men skickades till startsidan. Formuläret, menyvalet och knappen frågar nu samma sak – får användaren lägga till objekt av någon typ – och formuläret öppnas med den typ man valde.

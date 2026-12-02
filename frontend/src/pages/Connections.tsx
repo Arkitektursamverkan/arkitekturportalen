@@ -46,6 +46,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNodes } from "@/api/nodes";
 import { useEdges, useCreateEdge, useDeleteEdge, useUpdateEdgeDirection } from "@/api/edges";
 import {
+  canBeConnected,
   NODE_COLORS,
   EDGE_STYLES,
   ALLOWED_CONNECTIONS,
@@ -78,7 +79,10 @@ const Connections: React.FC = () => {
   const { enqueueSnackbar } = useSnackbar();
   const qc = useQueryClient();
 
-  const { data: nodes = [], isLoading: loadingNodes } = useNodes();
+  const { data: allNodes = [], isLoading: loadingNodes } = useNodes();
+  // Only what can be connected: a principle or a calendar event has no
+  // connection type and would only clutter the lists and the graph.
+  const nodes = useMemo(() => allNodes.filter((n) => canBeConnected(n.type)), [allNodes]);
   const { data: edges = [], isLoading: loadingEdges } = useEdges();
 
   const nodeMap = useMemo(
