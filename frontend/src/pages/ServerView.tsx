@@ -5,6 +5,7 @@ import {
   Checkbox, FormControlLabel, IconButton, List, ListItemButton, ListItemText, Stack, Table, TableBody, TableCell, TableHead, TableRow,
   TextField, Tooltip, Typography,
 } from "@mui/material";
+import SimilarObjects from "@/components/common/SimilarObjects";
 import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
 import LinkOffIcon from "@mui/icons-material/LinkOff";
@@ -90,6 +91,8 @@ const NewServerDialog: React.FC<{ open: boolean; onClose: () => void; onCreated:
         <Stack spacing={2} sx={{ mt: 1 }}>
           <TextField label={t("serverView.name")} value={name} onChange={(e) => setName(e.target.value)}
             required autoFocus size="small" placeholder="t.ex. Larmserver" />
+          {/* Finns den redan? Ett råd – den som lägger till servrar avgör själv. */}
+          <SimilarObjects type="Server" name={name} />
           <TextField label={t("serverView.description")} value={description} onChange={(e) => setDescription(e.target.value)}
             multiline minRows={2} size="small" />
           {ATTR_FIELDS.Server.map((f) => (

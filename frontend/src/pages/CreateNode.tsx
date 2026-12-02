@@ -1,6 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import { useFieldLabel } from "@/api/orgSettings";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { canBeCritical } from "@/utils/outageSimulation";
 import {
   Alert,
@@ -32,6 +32,7 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
 import SimilarObjects from "@/components/common/SimilarObjects";
+import type { SimilarEntry } from "@/api/objectProposals";
 import { useCreateNode, useNodes } from "@/api/nodes";
 import { useCreateEdge } from "@/api/edges";
 import { useQueryClient } from "@tanstack/react-query";
@@ -186,7 +187,13 @@ const CreateNode: React.FC = () => {
 
   // ── Submit ────────────────────────────────────────────────────────────────
 
-  const canSubmit = name.trim().length > 0 && !createNode.isPending;
+  // Something similar is already there: the one who adds says it is not one
+  // of those before the button opens – the same question a proposal asks.
+  const [similarHits, setSimilarHits] = useState<SimilarEntry[]>([]);
+  const [notAmong, setNotAmong] = useState(false);
+  const similarKey = similarHits.map((h) => h.id).join(",");
+  useEffect(() => { setNotAmong(false); }, [similarKey, nodeType]);
+  const canSubmit = name.trim().length > 0 && !createNode.isPending && (similarHits.length === 0 || notAmong);
 
   const handleSubmit = async () => {
     try {
@@ -298,7 +305,14 @@ const CreateNode: React.FC = () => {
             value={name} onChange={(e) => setName(e.target.value)}
           />
           {/* Finns den redan? Råd till den som skriver – inte ett hinder. */}
-          {!created && <SimilarObjects type={nodeType} name={name} />}
+          {!created && <SimilarObjects type={nodeType} name={name} onHits={setSimilarHits} />}
+          {!created && similarHits.length > 0 && (
+            <FormControlLabel
+              sx={{ mt: 0.5, display: "flex" }}
+              control={<Checkbox size="small" checked={notAmong} onChange={(e) => setNotAmong(e.target.checked)} />}
+              label={<Typography variant="body2">{t("similar.notAmong")}</Typography>}
+            />
+          )}
           <Box sx={{ mb: 2 }} />
           <TextField
             fullWidth size="small" label={t("common.description")} multiline minRows={2}
