@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+## 0.41.0 – 2026-12-02
+
 - **Finns den redan? – koll när ett objekt läggs till.** När namnet skrivs in, i formuläret *Skapa* och i ett förslag, visas de objekt av samma typ som redan heter något liknande (annan stavning, skiljetecken, ett namn som ingår i ett annat) och de förslag som väntar på beslut. I formuläret *Skapa objekt* (och i ett förslag) intygar den som lägger till att det inte är något av de liknande innan knappen öppnas; i dialogen *Ny server* visas kollen som ett råd.
 - **Föreslå ett nytt objekt.** Den som inte själv får lägga till objekt har knappen **Föreslå ny** på objektlistorna: namn, beskrivning och en motivering. Dyker något liknande upp intygar den som föreslår att det inte är något av dem innan förslaget skickas. Förslaget hamnar under *Meddelanden* hos de administratörer och superanvändare som får lägga till objekt av typen; **Godkänn och skapa** skapar objektet, **Avslå** gör det inte. Den som föreslog kan ta tillbaka ett förslag som inte är avgjort. Migrering 0080 (ny tabell `ea_object_proposals`).
 
