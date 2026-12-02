@@ -323,6 +323,38 @@ class PostgresRepository(GraphRepository):
             await s.refresh(row)
             return _node_to_read(row)
 
+    async def set_node_source(
+        self, node_id: UUID, *, external_source: str, external_id: str, user_name: str | None = None,
+    ) -> NodeRead | None:
+        """Tie an object to a row in a source. ValueError when another object has the row.
+
+        `last_synced_at` is left alone: an object that has not been through a
+        sync is never archived for being missing from one."""
+        async with self._session_factory() as s:
+            row = await s.get(NodeORM, node_id)
+            if not row:
+                return None
+            taken = (await s.execute(
+                select(NodeORM.name).where(
+                    NodeORM.external_source == external_source, NodeORM.external_id == external_id,
+                    NodeORM.id != node_id,
+                )
+            )).scalar_one_or_none()
+            if taken is not None:
+                raise ValueError(f"Raden hör redan till objektet {taken}")
+            before = _node_snapshot(row)
+            row.external_source = external_source
+            row.external_id = external_id
+            row.updated_at = datetime.now(UTC)
+            await self._audit(
+                s, "UPDATE", "node", node_id,
+                entity_name=row.name, entity_subtype=row.type,
+                snapshot_before=before, snapshot_after=_node_snapshot(row), user_name=user_name,
+            )
+            await s.commit()
+            await s.refresh(row)
+            return _node_to_read(row)
+
     async def clear_local_changes(self, node_id: UUID, user_name: str | None = None) -> NodeRead | None:
         """Forget what was edited here: the next sync puts the source's values back."""
         async with self._session_factory() as s:

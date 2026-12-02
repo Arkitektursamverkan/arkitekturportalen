@@ -8,9 +8,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel
 
 from app.access import ensure_visible, filter_nodes, get_optional_user, load_policy
-from app.api.v1.sync import keeps_local_changes, writeback_url
+from app.api.v1.sync import (
+    keeps_local_changes,
+    stored_profile,
+    writeback_url,
+    writeback_urls_for_type,
+)
 from app.auth import CurrentUser
-from app.dal.postgres_repository import PostgresRepository
+from app.dal.postgres_repository import SYNC_AUDIT_USER, PostgresRepository
 from app.dependencies import get_repository, require_admin, require_user
 from app.domain_lists import LIST_KEY, clean_own_values
 from app.domain_lists import parse as parse_lists
@@ -62,7 +67,17 @@ async def create_node(data: NodeCreate, user: CurrentUser = Depends(require_user
     (await load_policy(user)).require_create(data.type, parent_id)
     _require_active_list(data)
     repo = get_repository()
-    return await repo.create_node(data, user_name=_who(user))
+    node = await repo.create_node(data, user_name=_who(user))
+    _ask_for_row(node)
+    return node
+
+
+def _ask_for_row(node: NodeRead) -> None:
+    """An object no source has: let the write-backs for its type run, so that
+    one of them can give it a row (or bring its row up to date)."""
+    if node.external_source == ExternalSource.NONE:
+        for target in writeback_urls_for_type(node.type.value):
+            writeback_trigger.request(*target)
 
 
 @router.get("/{node_id}", response_model=NodeRead)
@@ -102,6 +117,53 @@ async def update_node(node_id: UUID, data: NodeUpdate, user: CurrentUser = Depen
         target = writeback_url(existing.external_id)
         if target:
             writeback_trigger.request(*target)
+    elif node.updated_at != existing.updated_at:
+        _ask_for_row(node)
+    return node
+
+
+class NodeSource(BaseModel):
+    flow_id: str
+    item_id: str
+
+
+@router.post("/{node_id}/source", response_model=NodeRead, dependencies=[Depends(require_admin)])
+async def set_node_source(node_id: UUID, data: NodeSource) -> NodeRead:
+    """Tie an object created in the portal to the row it got in a source.
+
+    Called by the Integration Platform when its write-back has created the
+    row (or found the row already there): the object then belongs to the sync
+    profile of the flow that reads that source, so the next sync recognises
+    the row as this object instead of bringing it in as a new one. Only an
+    object no source has yet can be tied, and only to a row no object has."""
+    repo = get_repository()
+    if not isinstance(repo, PostgresRepository):
+        raise HTTPException(status_code=501, detail="Stöds inte av den här lagringen")
+    profile = stored_profile(data.flow_id)
+    if profile is None:
+        raise HTTPException(status_code=404, detail="Ingen synkprofil läser det flödet")
+    item_id = data.item_id.strip()
+    if not item_id or ":" in item_id or len(item_id) > 100:
+        raise HTTPException(status_code=422, detail="Radens id saknas eller är ogiltigt")
+    existing = await repo.get_node(node_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail="Node not found")
+    if existing.type.value != profile.node_type:
+        raise HTTPException(status_code=409, detail=f"Profilen synkar {profile.node_type}, inte {existing.type.value}")
+    external_id = f"{data.flow_id}:{item_id}"
+    if existing.external_source != ExternalSource.NONE:
+        if existing.external_id == external_id:
+            return existing  # already tied to that row
+        raise HTTPException(status_code=409, detail="Objektet har redan en källa")
+    try:
+        node = await repo.set_node_source(
+            node_id, external_source=profile.external_source_label, external_id=external_id,
+            user_name=SYNC_AUDIT_USER,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
+    if not node:
+        raise HTTPException(status_code=404, detail="Node not found")
     return node
 
 

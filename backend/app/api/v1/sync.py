@@ -119,6 +119,20 @@ def writeback_url(external_id: str | None) -> tuple[str, str] | None:
     return flow_id, f"{base}/webhooks/receive/{profile.writeback_webhook}"
 
 
+def writeback_urls_for_type(node_type: str) -> list[tuple[str, str]]:
+    """The write-back webhooks of the profiles that sync this object type —
+    for an object created in the portal, which no profile owns yet but whose
+    row one of their write-backs can create."""
+    out = []
+    for flow_id, profile in _load_profiles().items():
+        if profile.node_type != node_type or not profile.enabled:
+            continue
+        target = writeback_url(f"{flow_id}:")
+        if target:
+            out.append(target)
+    return out
+
+
 def _save_profiles(profiles: dict[str, SyncProfile]) -> None:
     SYNC_PROFILES_PATH.parent.mkdir(parents=True, exist_ok=True)
     SYNC_PROFILES_PATH.write_text(

@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+- **Ett objekt skapat i portalen kan få en rad i källan.** När ett objekt skapas (eller ändras) i portalen och en synkprofil för dess typ har en återskrivnings-webhook anropas den, så att Integrationsplattformens återskrivning kan skapa objektets rad i källan (plattformen 0.17.0, `create` i flödets `write`-block). Plattformen talar sedan om vilken rad objektet fick (`POST /nodes/{id}/source`, bara för administratör eller tjänstenyckeln): objektet knyts till synkprofilen, och nästa synk känner igen raden som just det objektet i stället för att läsa in en dubblett. Bara ett objekt utan källa kan knytas, och bara till en rad som inget annat objekt har.
+
 - **Knappen Ny på varje objektlista.** Listorna över applikationer, processer, informationsobjekt, informationskällor, teknikkomponenter och servertjänster har knappen **Ny** i rubriken, för den som får lägga till objekt av den typen. Den öppnar det vanliga formuläret (*Skapa*) med typen förvald.
 
 ## 0.40.0 – 2026-12-02
