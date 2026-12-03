@@ -1190,6 +1190,13 @@
     "changes": {
       "description": "How the architecture changes over time: objects added, updated and removed per BDAT layer and object type, with charts to drill into."
     },
+    "print": {
+      "portrait": "Portrait A4",
+      "landscape": "Landscape A4",
+      "landscapeHint": "For wide tables",
+      "action": "Print the report",
+      "printed": "Printed {{date}}"
+    },
     "rename": {
       "action": "Rename report",
       "help": "The name is shown in the menu and as the report's heading, in both Swedish and English.",

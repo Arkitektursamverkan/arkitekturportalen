@@ -103,3 +103,12 @@ export function reportKeyForPath(path: string): string | null {
   }
   return BY_PATH.get(path)?.key ?? null;
 }
+
+/**
+ * Whether a path shows a report — built-in, published or the installation's
+ * own. The overview at `/reports` is a list of reports, not one of them.
+ */
+export function isReportPath(path: string): boolean {
+  if (reportKeyForPath(path)) return true;
+  return path.startsWith(CUSTOM_PREFIX) && path.length > CUSTOM_PREFIX.length;
+}

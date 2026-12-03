@@ -63,9 +63,13 @@ import {
   CUSTOM_PREFIX,
   customReportKey,
   publishedReportKey,
+  isReportPath,
   reportKeyForPath,
 } from "@/config/reportCatalog";
 import ReportTagBar from "@/components/reports/ReportTagBar";
+import {
+  NO_PRINT, ReportPrintButton, ReportPrintDateline, ReportPrintStyles,
+} from "@/components/reports/ReportPrint";
 import { groupByTag, useReportTags } from "@/api/reportTags";
 import { useReportNames } from "@/api/reportNames";
 
@@ -319,6 +323,8 @@ const AppShell: React.FC<Props> = ({ children }) => {
 
   // Null on every page that is not a report, which is what hides the tag bar.
   const currentReportKey = reportKeyForPath(location.pathname);
+  // Every report can be printed, also an installation's own, which has no tags.
+  const onReport = isReportPath(location.pathname);
 
   const flatReportEntries = React.useMemo(
     () => [...reportEntries].sort((a, b) => a.label.localeCompare(b.label, i18n.language)),
@@ -796,8 +802,20 @@ const AppShell: React.FC<Props> = ({ children }) => {
         }}
       >
         <Toolbar />
-        <BannerStack />
-        {currentReportKey && <ReportTagBar reportKey={currentReportKey} />}
+        <Box className={NO_PRINT}><BannerStack /></Box>
+        {onReport && (
+          <>
+            <ReportPrintStyles />
+            <ReportPrintDateline />
+            <Box
+              className={NO_PRINT}
+              sx={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 0.75, px: 3, pt: 2 }}
+            >
+              {currentReportKey && <ReportTagBar reportKey={currentReportKey} />}
+              <ReportPrintButton />
+            </Box>
+          </>
+        )}
         <Box sx={{ flexGrow: 1 }}>{children}</Box>
       </Box>
 
