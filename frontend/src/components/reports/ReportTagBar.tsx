@@ -28,7 +28,8 @@ export function contrastText(hex: string): string {
 /**
  * The tags of the report currently open, shown top right above it.
  *
- * Rendered once by AppShell for whichever report the route points at, rather
+ * Rendered once by AppShell — in the row it shares with the print button —
+ * for whichever report the route points at, rather
  * than by each of the 25 report pages — they are independent components with
  * no shared shell, and this way a new report gets its tag bar for free.
  *
@@ -77,7 +78,7 @@ const ReportTagBar: React.FC<{ reportKey: string }> = ({ reportKey }) => {
   };
 
   return (
-    <Box sx={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 0.75, px: 3, pt: 2 }}>
+    <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
       {current.map((tag) => (
         <Chip
           key={tag.id}

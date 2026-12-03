@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+- **Nytt: skriv ut rapporter.** Varje rapport – de inbyggda, publicerade enkätrapporter och installationens egna – har en skrivarknapp uppe till höger med valen *Stående A4* och *Liggande A4* (för breda tabeller). Utskriften visar rapporten som den står på skärmen, med valda filter och utfällda grupper, men utan meny, toppfält, knappar och tomma filter. Tabeller skrivs ut hela över flera sidor med rubrikraden upprepad, färgerna följer med och sidan dateras. Sparas utskriften som PDF föreslås rapportens namn och dagens datum som filnamn. Ctrl+P ger samma utskrift.
+
 ## 0.44.0 – 2026-12-02
 
 - **Nytt: egna rapporter av typen Dubbletter.** En installation kan läsa in en lista över par av objekt som kan vara samma sak (`kind: "dubbletter"`, raderna `a_id`/`b_id` med grupp, säkerhet och motivering). Sidan visar paren med objektens typ och antal kopplingar, länkar till objekten och låter en administratör lägga ett par åt sidan som *Inte dubblett*. Ett par där det ena objektet tagits bort eller arkiverats räknas som åtgärdat. Rapporten slår inte ihop något.

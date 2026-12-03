@@ -1190,6 +1190,13 @@
     "changes": {
       "description": "Hur arkitekturen förändras över tid: tillagda, uppdaterade och borttagna objekt per BDAT-lager och objekttyp, med grafer att borra ned i."
     },
+    "print": {
+      "portrait": "Stående A4",
+      "landscape": "Liggande A4",
+      "landscapeHint": "För breda tabeller",
+      "action": "Skriv ut rapporten",
+      "printed": "Utskriven {{date}}"
+    },
     "rename": {
       "action": "Byt namn på rapporten",
       "help": "Namnet visas i menyn och som rubrik på rapporten, på både svenska och engelska.",
