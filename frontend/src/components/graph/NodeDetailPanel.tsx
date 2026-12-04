@@ -2,8 +2,8 @@ import NodeCalendarSection from "@/components/calendar/NodeCalendarSection";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert, Autocomplete, Box, Button, Chip, CircularProgress, Dialog, DialogActions,
-  DialogContent, DialogContentText, DialogTitle, Divider, Drawer, FormControl,
-  IconButton, InputLabel, MenuItem, Select, Stack, Switch, Table, TableBody, TableCell,
+  DialogContent, DialogContentText, DialogTitle, Divider, Drawer,
+  IconButton, Stack, Switch, Table, TableBody, TableCell,
   TableRow, TextField, Tooltip, Typography,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -18,7 +18,7 @@ import ReplyIcon from "@mui/icons-material/Reply";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSnackbar } from "notistack";
-import type { FlagType, GraphNode, NodeRead as NodeReadType } from "@/types/graph";
+import type { GraphNode, NodeRead as NodeReadType } from "@/types/graph";
 import { FLAG_COLORS } from "@/types/graph";
 import { LIST_KEY, isOwnField, listPath } from "@/config/domainLists";
 import OwnFields from "@/components/common/OwnFields";
@@ -31,7 +31,8 @@ import { useNode, useUpdateNode, useUpdateNodeFields, useDeleteNode, useDiscardL
 import { useFieldLabel, useShownFields } from "@/api/orgSettings";
 import FieldInput from "@/components/common/FieldInput";
 import { useDeleteEdge, useEdges, useUpdateEdgeFields, useUpdateEdgeNote, useUpdateEdgeDirection } from "@/api/edges";
-import { useNodeFlags, useCreateFlag, useDeleteFlag, useRespondToFlag } from "@/api/flags";
+import { useNodeFlags, useDeleteFlag, useRespondToFlag } from "@/api/flags";
+import FlagDialog from "@/components/flags/FlagDialog";
 import {
   attrField, proposalFieldLabel, useCreateChangeProposals, useNodeChangeProposals,
   useResolveChangeProposal, useWithdrawChangeProposal, type ChangeProposal,
@@ -664,11 +665,12 @@ const NodeDetail: React.FC<NodeDetailProps> = ({ node, navigate, t, isAdmin, isE
       )}
 
       {/* Add flag dialog */}
+      {/* The same dialog as the flag button of the process view opens. */}
       <FlagDialog
         nodeId={node.id}
+        nodeType={node.type}
         open={flagDialogOpen}
         onClose={() => setFlagDialogOpen(false)}
-        t={t}
       />
     </Box>
   );
@@ -1080,69 +1082,6 @@ const NodeFlagsSection: React.FC<{ nodeId: string; flags: import("@/types/graph"
         ))}
       </Stack>
     </Box>
-  );
-};
-
-/* ── Flag dialog ───────────────────────────────────────────────────── */
-
-const FLAG_TYPES: FlagType[] = ["INCOMPLETE", "OUTDATED", "INCORRECT"];
-
-const FlagDialog: React.FC<{ nodeId: string; open: boolean; onClose: () => void; t: (k: string) => string }> = ({ nodeId, open, onClose, t }) => {
-  const createFlag = useCreateFlag();
-  const { enqueueSnackbar } = useSnackbar();
-  const [flagType, setFlagType] = useState<FlagType>("INCOMPLETE");
-  const [desc, setDesc] = useState("");
-
-  const handleSubmit = async () => {
-    try {
-      await createFlag.mutateAsync({ nodeId, flag_type: flagType, description: desc.trim() || null });
-      enqueueSnackbar(t("flags.createSuccess"), { variant: "success" });
-      setDesc("");
-      onClose();
-    } catch {
-      enqueueSnackbar(t("flags.createError"), { variant: "error" });
-    }
-  };
-
-  return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
-      <DialogTitle>{t("flags.dialogTitle")}</DialogTitle>
-      <DialogContent>
-        <FormControl fullWidth size="small" sx={{ mb: 2, mt: 1 }}>
-          <InputLabel>{t("flags.flagType")}</InputLabel>
-          <Select
-            value={flagType}
-            label={t("flags.flagType")}
-            onChange={(e) => setFlagType(e.target.value as FlagType)}
-          >
-            {FLAG_TYPES.map((ft) => (
-              <MenuItem key={ft} value={ft}>{t(`flags.types.${ft}`)}</MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-        <TextField
-          fullWidth
-          multiline
-          minRows={2}
-          size="small"
-          label={t("flags.description")}
-          value={desc}
-          onChange={(e) => setDesc(e.target.value)}
-          placeholder={t("flags.descriptionPlaceholder")}
-        />
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>{t("common.cancel")}</Button>
-        <Button
-          variant="contained"
-          color="warning"
-          disabled={createFlag.isPending}
-          onClick={handleSubmit}
-        >
-          {createFlag.isPending ? <CircularProgress size={16} color="inherit" /> : t("flags.submit")}
-        </Button>
-      </DialogActions>
-    </Dialog>
   );
 };
 

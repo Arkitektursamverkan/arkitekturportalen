@@ -392,7 +392,7 @@
     "dialogTitle": "Flagga objekt",
     "flagType": "Flaggtyp",
     "description": "Beskrivning",
-    "descriptionPlaceholder": "Beskriv vad som är felaktigt eller saknas…",
+    "descriptionPlaceholder": "Beskriv vad som är fel, saknas eller skiljer sig…",
     "submit": "Skicka flagga",
     "sectionTitle": "Flaggor",
     "createSuccess": "Flagga skapad",
@@ -404,19 +404,29 @@
       "OUTDATED": "Föråldrad information",
       "INCORRECT": "Felaktig information",
       "PROCESS_IMAGE_WRONG": "Processbilden är fel",
-      "PROCESS_DEVIATION": "Avvikelse i process"
+      "PROCESS_DEVIATION": "Avvikelse i process",
+      "DEVIATION": "Avvikelse",
+      "CRITICAL_PROPOSED": "Bör markeras som kritisk"
     },
-    "process": {
-      "button": "Flagga",
-      "dialogTitle": "Flagga processen",
-      "what": "Vad gäller det?",
-      "help_PROCESS_IMAGE_WRONG": "Bilden visar inte processen som den är beskriven – något saknas, är fel ritat eller går inte att läsa.",
-      "help_PROCESS_DEVIATION": "Vi arbetar inte så här – det som görs i verkligheten skiljer sig från processen som den är beskriven.",
-      "descriptionPlaceholder": "Beskriv vad som är fel eller hur arbetet skiljer sig…",
-      "existing": "Flaggat på den här processen",
-      "count_one": "{{count}} flagga",
-      "count_other": "{{count}} flaggor",
-      "answer": "Svar"
+    "what": "Vad gäller det?",
+    "existing": "Flaggat på det här objektet",
+    "answer": "Svar",
+    "save": "Spara",
+    "count_one": "{{count}} flagga",
+    "count_other": "{{count}} flaggor",
+    "criticalSaved": "Fältet Kritisk är ändrat",
+    "criticalError": "Kunde inte ändra fältet Kritisk",
+    "criticalDirect": "Skrivs direkt i objektets fält Kritisk.",
+    "criticalPropose": "Föreslå att objektet markeras som kritiskt",
+    "criticalProposeHelp": "Förslaget läggs som en flagga. Den som får ändra objektet sätter fältet Kritisk.",
+    "criticalProposed": "Det finns redan ett förslag om att markera objektet som kritiskt.",
+    "help": {
+      "INCOMPLETE": "Något saknas – ett fält är tomt eller en koppling finns inte med.",
+      "OUTDATED": "Uppgifterna stämde förut men gäller inte längre.",
+      "INCORRECT": "Uppgifterna är fel.",
+      "DEVIATION": "Det fungerar eller används inte så här – verkligheten skiljer sig från det som står om objektet.",
+      "PROCESS_DEVIATION": "Vi arbetar inte så här – det som görs i verkligheten skiljer sig från processen som den är beskriven.",
+      "PROCESS_IMAGE_WRONG": "Bilden visar inte processen som den är beskriven – något saknas, är fel ritat eller går inte att läsa."
     }
   },
   "nodeDetail": {

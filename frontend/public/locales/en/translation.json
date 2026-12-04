@@ -392,7 +392,7 @@
     "dialogTitle": "Flag object",
     "flagType": "Flag type",
     "description": "Description",
-    "descriptionPlaceholder": "Describe what is missing or incorrect…",
+    "descriptionPlaceholder": "Describe what is wrong, missing or different…",
     "submit": "Submit flag",
     "sectionTitle": "Flags",
     "createSuccess": "Flag created",
@@ -404,19 +404,29 @@
       "OUTDATED": "Outdated information",
       "INCORRECT": "Incorrect information",
       "PROCESS_IMAGE_WRONG": "The process diagram is wrong",
-      "PROCESS_DEVIATION": "Deviation in the process"
+      "PROCESS_DEVIATION": "Deviation in the process",
+      "DEVIATION": "Deviation",
+      "CRITICAL_PROPOSED": "Should be marked critical"
     },
-    "process": {
-      "button": "Flag",
-      "dialogTitle": "Flag the process",
-      "what": "What is it about?",
-      "help_PROCESS_IMAGE_WRONG": "The diagram does not show the process as it is documented – something is missing, drawn wrong or unreadable.",
-      "help_PROCESS_DEVIATION": "This is not how we work – what is done in practice differs from the process as documented.",
-      "descriptionPlaceholder": "Describe what is wrong or how the work differs…",
-      "existing": "Flagged on this process",
-      "count_one": "{{count}} flag",
-      "count_other": "{{count}} flags",
-      "answer": "Answer"
+    "what": "What is it about?",
+    "existing": "Flagged on this object",
+    "answer": "Answer",
+    "save": "Save",
+    "count_one": "{{count}} flag",
+    "count_other": "{{count}} flags",
+    "criticalSaved": "The field Critical was changed",
+    "criticalError": "Could not change the field Critical",
+    "criticalDirect": "Written directly to the object's field Critical.",
+    "criticalPropose": "Propose that the object is marked critical",
+    "criticalProposeHelp": "The proposal is filed as a flag. Whoever may edit the object sets the field Critical.",
+    "criticalProposed": "There is already a proposal to mark the object critical.",
+    "help": {
+      "INCOMPLETE": "Something is missing – a field is empty or a connection is not there.",
+      "OUTDATED": "The information used to be right but no longer applies.",
+      "INCORRECT": "The information is wrong.",
+      "DEVIATION": "This is not how it works or is used – reality differs from what the object says.",
+      "PROCESS_DEVIATION": "This is not how we work – what is done in practice differs from the process as documented.",
+      "PROCESS_IMAGE_WRONG": "The diagram does not show the process as it is documented – something is missing, drawn wrong or unreadable."
     }
   },
   "nodeDetail": {
