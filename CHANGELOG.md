@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+## 0.46.0 – 2026-12-04
+
 - **Nytt: flaggan syns direkt på alla objekt.** Flaggknappen fanns bara vid processer och i objektets panel. Nu sitter den också uppe till höger i grafen för applikationer, informationsobjekt, informationskällor och teknikkomponenter – på samma plats som vid processer – och bredvid namnet på servrar, servertjänster och objekt i egna listor. Knappen öppnar samma dialog som panelen och visar hur många flaggor objektet har.
 
 ## 0.45.0 – 2026-12-04
