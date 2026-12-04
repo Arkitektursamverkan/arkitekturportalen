@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+## 0.45.0 – 2026-12-04
+
 - **Nytt: en och samma flaggdialog överallt.** Flaggan vid processbilden, vid processens graf och i objektets panel öppnar nu samma dialog med samma val: *Ofullständig*, *Föråldrad* och *Felaktig information* samt *Avvikelse* – och för en process även *Processbilden är fel*. Varje val har en kort förklaring, och dialogen visar vad som redan är flaggat på objektet. Flaggknappen i processvyn räknar alla flaggor på processen.
 - **Nytt: anmäl avvikelse på alla objekt.** Avvikelser gick bara att anmäla på processer. Nu finns flaggan *Avvikelse* på applikationer, informationsobjekt, informationskällor, teknikkomponenter, servrar och övriga objekt – när det som står om objektet inte stämmer med hur det fungerar eller används.
 - **Nytt: sätt Kritisk från flaggdialogen.** Dialogen har valet *Kritisk – Ja/Nej*. Den som får ändra objektet skriver direkt i objektets fält *Kritisk*, så att listorna, panelen och avbrottssimuleringen följer med. Den som inte får ändra objektet kan i stället föreslå det; förslaget läggs som flaggan *Bör markeras som kritisk* och syns i rapporten över flaggade objekt.
