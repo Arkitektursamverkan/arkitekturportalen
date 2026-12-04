@@ -14,6 +14,7 @@ import { useCreateNode, useNodes, useUpdateNode } from "@/api/nodes";
 import { usePublicOrgSettings } from "@/api/orgSettings";
 import ListSearchBox from "@/components/common/ListSearchBox";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
+import { InlineFlagButton } from "@/components/flags/GraphFlagButton";
 import ObjectPane, { selectObject } from "@/components/objectContent/ObjectPane";
 import { LIST_KEY, type CustomList, type ListField } from "@/config/domainLists";
 import { useRoleStore } from "@/store/roleStore";
@@ -186,6 +187,7 @@ const CustomListView: React.FC = () => {
                         </IconButton>
                       </Tooltip>
                     )}
+                    <InlineFlagButton nodeId={selected.id} nodeType={selected.type} />
                   </Stack>
                   {selected.description && (
                     <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.5 }}>{selected.description}</Typography>

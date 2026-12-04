@@ -14,6 +14,7 @@ import { useSystemView } from "@/api/views";
 import CytoscapeGraph, { LAYOUT_OPTIONS } from "@/components/graph/CytoscapeGraph";
 import DomainArchitectureTeaser from "@/components/targetArchitecture/DomainArchitectureTeaser";
 import GraphControls from "@/components/graph/GraphControls";
+import GraphFlagButton from "@/components/flags/GraphFlagButton";
 import LegendPanel from "@/components/graph/LegendPanel";
 import DomainFilterBar, { useDomainFilter } from "@/components/graph/DomainFilter";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
@@ -222,6 +223,7 @@ const SystemView: React.FC = () => {
               <>
                 <CytoscapeGraph data={domainFilter.filteredGraph ?? graph} layout="cose" height="100%" cyRef={cyRef} positionKey={`system-view:${selectedId}`} />
                 <GraphControls cyRef={cyRef} graphName="system-view" positionKey={`system-view:${selectedId}`} defaultLayout={LAYOUT_OPTIONS.cose} />
+                <GraphFlagButton nodeId={selectedId} nodeType="Application" />
                 <DomainFilterBar filter={domainFilter} />
                 <Box sx={{ position: "absolute", bottom: 16, left: 16 }}>
                   <LegendPanel />
