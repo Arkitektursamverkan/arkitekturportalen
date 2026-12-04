@@ -17,6 +17,11 @@ class FlagType(str, Enum):
     PROCESS_IMAGE_WRONG = "PROCESS_IMAGE_WRONG"
     # the PROCESS deviates (what is done differs from what is documented)
     PROCESS_DEVIATION = "PROCESS_DEVIATION"
+    # On any other object: what is done or run deviates from what is documented.
+    DEVIATION = "DEVIATION"
+    # Raised by someone who may not edit the object: it ought to be marked
+    # critical. Whoever may edit it sets the field Kritisk instead.
+    CRITICAL_PROPOSED = "CRITICAL_PROPOSED"
 
 
 #: Flag types that only make sense on a Process node.

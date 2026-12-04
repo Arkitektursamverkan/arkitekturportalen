@@ -100,12 +100,29 @@ export type FlagType =
   /** On a process: the DIAGRAM does not show the process as it is documented. */
   | "PROCESS_IMAGE_WRONG"
   /** On a process: what is done deviates from what is documented. */
-  | "PROCESS_DEVIATION";
+  | "PROCESS_DEVIATION"
+  /** On any other object: what is done or run deviates from what is documented. */
+  | "DEVIATION"
+  /** From someone who may not edit the object: it ought to be marked critical. */
+  | "CRITICAL_PROPOSED";
 
 /** The flags raised from the process view — only valid on a Process. */
 export const PROCESS_FLAG_TYPES: FlagType[] = ["PROCESS_IMAGE_WRONG", "PROCESS_DEVIATION"];
 /** Every flag type, in the order lists and filters show them. */
-export const ALL_FLAG_TYPES: FlagType[] = ["INCOMPLETE", "OUTDATED", "INCORRECT", ...PROCESS_FLAG_TYPES];
+export const ALL_FLAG_TYPES: FlagType[] = [
+  "INCOMPLETE", "OUTDATED", "INCORRECT", "DEVIATION", ...PROCESS_FLAG_TYPES, "CRITICAL_PROPOSED",
+];
+
+/**
+ * What the flag dialog offers on an object of the given type — the same
+ * wherever the dialog is opened from. A process has its own deviation type
+ * and can also have its diagram flagged.
+ */
+export function flagTypesFor(nodeType: string): FlagType[] {
+  return nodeType === "Process"
+    ? ["INCOMPLETE", "OUTDATED", "INCORRECT", "PROCESS_DEVIATION", "PROCESS_IMAGE_WRONG"]
+    : ["INCOMPLETE", "OUTDATED", "INCORRECT", "DEVIATION"];
+}
 /** Chip colour per flag type. */
 export const FLAG_COLORS: Record<FlagType, "warning" | "default" | "error" | "info"> = {
   INCOMPLETE: "warning",
@@ -113,6 +130,8 @@ export const FLAG_COLORS: Record<FlagType, "warning" | "default" | "error" | "in
   INCORRECT: "error",
   PROCESS_IMAGE_WRONG: "error",
   PROCESS_DEVIATION: "info",
+  DEVIATION: "info",
+  CRITICAL_PROPOSED: "error",
 };
 
 export interface NodeFlag {

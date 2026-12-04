@@ -67,3 +67,17 @@ async def test_processflaggor_satts_bara_pa_en_process(client, repo, api_headers
         f"/api/v1/nodes/{app}/flags", json={"flag_type": "PROCESS_DEVIATION"}, headers=api_headers,
     )
     assert fel.status_code == 400
+
+
+@pytest.mark.asyncio
+async def test_avvikelse_och_kritiskforslag_satts_pa_alla_objekt(client, repo, api_headers):
+    """En avvikelse går att anmäla på vilket objekt som helst, och den som
+    inte får ändra objektet kan föreslå att det markeras som kritiskt."""
+    for typ in ("Application", "Server", "InformationObject"):
+        nid, _ = await _flagga(client, api_headers, typ, f"{typ} {uuid.uuid4().hex[:6]}")
+        for flagga in ("DEVIATION", "CRITICAL_PROPOSED"):
+            r = await client.post(
+                f"/api/v1/nodes/{nid}/flags", json={"flag_type": flagga, "description": "x"}, headers=api_headers,
+            )
+            assert r.status_code == 201, r.text
+            assert r.json()["flag_type"] == flagga
