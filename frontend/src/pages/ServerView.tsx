@@ -20,6 +20,7 @@ import DescriptionField from "@/components/common/DescriptionField";
 import ListSearchBox from "@/components/common/ListSearchBox";
 import CriticalMark from "@/components/common/CriticalMark";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
+import { InlineFlagButton } from "@/components/flags/GraphFlagButton";
 import ObjectPane, { selectObject } from "@/components/objectContent/ObjectPane";
 import { ATTR_FIELDS } from "@/config/graphConfig";
 import { useGraphStore } from "@/store/graphStore";
@@ -333,6 +334,7 @@ const ServerView: React.FC = () => {
                         <EditIcon fontSize="small" />
                       </IconButton>
                     </Tooltip>}
+                    <InlineFlagButton nodeId={selected.id} nodeType={selected.type} />
                   </Stack>
                   <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 1, flexWrap: "wrap" }}>
                     {selected.is_critical && <Chip size="small" color="error" label={t("critical.label")} />}

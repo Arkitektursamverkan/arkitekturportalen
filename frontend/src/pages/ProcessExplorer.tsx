@@ -29,6 +29,7 @@ import DomainArchitectureTeaser from "@/components/targetArchitecture/DomainArch
 import FlowSceneView from "@/components/flow/FlowSceneView";
 import FlowOrigin from "@/components/flow/FlowOrigin";
 import FlagButton from "@/components/flags/FlagButton";
+import GraphFlagButton from "@/components/flags/GraphFlagButton";
 import ObjectPane, { selectObject } from "@/components/objectContent/ObjectPane";
 import { arkflowForProcess, useArkflowForProcess } from "@/api/arkflows";
 import { useGraphStore } from "@/store/graphStore";
@@ -514,13 +515,8 @@ const ProcessExplorer: React.FC = () => {
               <>
                 <CytoscapeGraph data={domainFilter.filteredGraph ?? graph} layout="breadthfirst" height="100%" cyRef={cyRef} positionKey={`process-e2e:${selectedId}`} />
                 <GraphControls cyRef={cyRef} graphName="process-e2e" positionKey={`process-e2e:${selectedId}`} defaultLayout={LAYOUT_OPTIONS.breadthfirst} />
-                {/* Samma flaggdialog som vid bilden och i objektets panel.
-                    Till vänster om zoomknapparna. */}
-                {inloggad && (
-                  <Box sx={{ position: "absolute", top: 12, right: 56, zIndex: 10 }}>
-                    <FlagButton nodeId={selectedId} nodeType="Process" />
-                  </Box>
-                )}
+                {/* Samma flaggdialog som vid bilden och i objektets panel. */}
+                <GraphFlagButton nodeId={selectedId} nodeType="Process" />
                 <DomainFilterBar filter={domainFilter} />
                 <Box sx={{ position: "absolute", bottom: 16, left: 16 }}>
                   <LegendPanel />
