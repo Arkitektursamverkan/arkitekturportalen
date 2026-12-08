@@ -1,20 +1,33 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "./client";
 
-/** A quick link an admin put up for everyone (backend app/schemas/shared_links.py). */
+/** A quick link an admin put up, for everyone or for some groups (backend app/schemas/shared_links.py). */
 export interface SharedLink {
   title: string;
   /** https://…, http://… or a path on the same server (/…). */
   url: string;
   description?: string | null;
   new_tab?: boolean;
+  /** Groups that see the link; empty = everyone signed in. */
+  group_ids?: string[];
 }
 
 export const SHARED_LINKS_MAX = 12;
 
 const KEY = ["org-settings", "shared-links"] as const;
 
-/** The shared quick links, shown first on the start page. */
+const ALL_KEY = ["org-settings", "shared-links", "all"] as const;
+
+/** Every shared quick link, also those for groups the admin is not in (settings page). */
+export function useAllSharedLinks() {
+  return useQuery({
+    queryKey: ALL_KEY,
+    queryFn: async () =>
+      (await apiClient.get<{ links: SharedLink[] }>("/org-settings/shared-links", { params: { all: true } })).data.links,
+  });
+}
+
+/** The shared quick links the signed-in person sees, shown first on the start page. */
 export function useSharedLinks() {
   return useQuery({
     queryKey: KEY,
@@ -29,7 +42,11 @@ export function useUpdateSharedLinks() {
   return useMutation({
     mutationFn: async (links: SharedLink[]) =>
       (await apiClient.put<{ links: SharedLink[] }>("/org-settings/shared-links", { links })).data.links,
-    onSuccess: (links) => qc.setQueryData(KEY, links),
+    // The answer holds every link; what this person sees on the start page is fetched again.
+    onSuccess: (links) => {
+      qc.setQueryData(ALL_KEY, links);
+      void qc.invalidateQueries({ queryKey: KEY, exact: true });
+    },
   });
 }
 

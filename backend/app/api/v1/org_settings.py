@@ -5,7 +5,9 @@ is readable without signing in, since the login page shows it. The shared
 quick links are read by everyone signed in. The rest is admin only."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from fastapi.responses import Response
 from pydantic import BaseModel
 
@@ -200,15 +202,34 @@ async def update_domain_lists(data: DomainLists, admin: CurrentUser = Depends(re
 
 
 @router.get("/shared-links", response_model=SharedLinks)
-async def get_shared_links(_user: CurrentUser = Depends(require_user)) -> SharedLinks:
-    """The quick links everyone sees first on the start page."""
-    return SharedLinks.model_validate(org_settings.shared_links() or {"links": []})
+async def get_shared_links(
+    every: bool = Query(False, alias="all"), user: CurrentUser = Depends(require_user),
+) -> SharedLinks:
+    """The quick links the caller sees first on the start page: those for
+    everyone and those for a group the caller is in. `all=true` gives every
+    link, for the settings page (admins)."""
+    stored = SharedLinks.model_validate(org_settings.shared_links() or {"links": []})
+    if every:
+        if user.role != "admin":
+            raise HTTPException(status_code=403, detail="Bara administratörer ser alla länkar")
+        return stored
+    if not any(link.group_ids for link in stored.links):
+        return stored
+    mine: set[UUID] = set()
+    try:
+        mine = {g.id for g in await _get_pg_repo().access.groups_of(UUID(user.id))}
+    except ValueError:  # the API-key caller is nobody's member
+        pass
+    return SharedLinks(links=[link for link in stored.links if not link.group_ids or mine & set(link.group_ids)])
 
 
 @router.put("/shared-links", response_model=SharedLinks)
 async def update_shared_links(data: SharedLinks, admin: CurrentUser = Depends(require_admin)) -> SharedLinks:
-    """Replace the quick links for everyone; an empty list removes them."""
+    """Replace the quick links; an empty list removes them."""
     repo = _get_pg_repo()
+    for gid in {g for link in data.links for g in link.group_ids}:
+        if await repo.access.get_group(gid) is None:
+            raise HTTPException(status_code=422, detail="En av grupperna finns inte")
     value = data.model_dump(mode="json") if data.links else None
     await org_settings.set_shared_links(repo._session_factory, value, _who(admin))
     return SharedLinks.model_validate(org_settings.shared_links() or {"links": []})

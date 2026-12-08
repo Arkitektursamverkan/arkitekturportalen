@@ -7,7 +7,11 @@ Kontraktet som låses här:
 - Adressen är http(s) eller en sökväg på samma server. Andra adresser
   (javascript:, data:, //värd) tas inte emot.
 - En tom lista tar bort länkarna.
+- En länk med grupper syns bara för gruppernas medlemmar. Administratören ser
+  alla länkar på inställningssidan (all=true), men på startsidan bara sina.
 """
+from uuid import uuid4
+
 import pytest
 from sqlalchemy import delete
 
@@ -56,8 +60,8 @@ async def test_admin_lagger_upp_alla_laser(client, repo, api_headers):
     vem = await _anvandare(repo, "user", "las@example.org")
     data = (await client.get(URL, headers=vem)).json()
     assert data == {"links": [
-        {"title": "Rundvisningen", "url": "/rundvisning/", "description": "Gå den före mötet", "new_tab": False},
-        {"title": "Intranätet", "url": "https://intra.example.org/start", "description": None, "new_tab": True},
+        {"title": "Rundvisningen", "url": "/rundvisning/", "description": "Gå den före mötet", "new_tab": False, "group_ids": []},
+        {"title": "Intranätet", "url": "https://intra.example.org/start", "description": None, "new_tab": True, "group_ids": []},
     ]}
 
     # Ligger kvar efter omladdning från databasen.
@@ -119,3 +123,46 @@ def test_check_link_url_direkt():
     for bad in ("/\\x", "//x", "\\\\x", "/x\ty", "/x\ny"):
         with pytest.raises(ValueError):
             check_link_url(bad)
+
+
+@pytest.mark.asyncio
+async def test_lank_for_en_grupp_syns_bara_for_medlemmarna(client, repo, api_headers):
+    epost = f"medlem-{uuid4().hex[:6]}@example.org"
+    person = await repo.create_local_user(name=epost, email=epost, password_hash="x", role="user")
+    medlem = {"Authorization": f"Bearer {issue_local_token(person)}"}
+    annan = await _anvandare(repo, "user", f"annan-{uuid4().hex[:6]}@example.org")
+    admin = await _anvandare(repo, "admin", f"admin-{uuid4().hex[:6]}@example.org")
+    grupp = await repo.access.create_group(f"Enheten {uuid4().hex[:6]}", "", "test")
+    await repo.access.set_group_members(grupp.id, [person.id], "test")
+    try:
+        lankar = [
+            {"title": "För alla", "url": "/alla/"},
+            {"title": "För enheten", "url": "/enheten/", "group_ids": [str(grupp.id)]},
+        ]
+        r = await client.put(URL, json={"links": lankar}, headers=api_headers)
+        assert r.status_code == 200, r.text
+        assert [lnk["title"] for lnk in r.json()["links"]] == ["För alla", "För enheten"]
+
+        def titlar(svar):
+            return [lnk["title"] for lnk in svar.json()["links"]]
+
+        assert titlar(await client.get(URL, headers=medlem)) == ["För alla", "För enheten"]
+        assert titlar(await client.get(URL, headers=annan)) == ["För alla"]
+        # Administratören är inte medlem: startsidan visar bara den gemensamma …
+        assert titlar(await client.get(URL, headers=admin)) == ["För alla"]
+        # … men inställningssidan visar alla.
+        assert titlar(await client.get(URL, params={"all": "true"}, headers=admin)) == ["För alla", "För enheten"]
+        assert (await client.get(URL, params={"all": "true"}, headers=medlem)).status_code == 403
+        # Anropare med API-nyckel är inte medlem i någon grupp.
+        assert titlar(await client.get(URL, headers=api_headers)) == ["För alla"]
+    finally:
+        await repo.access.delete_group(grupp.id, "test")
+
+
+@pytest.mark.asyncio
+async def test_okand_grupp_tas_inte_emot(client, api_headers):
+    r = await client.put(URL, json={"links": [{"title": "X", "url": "/x", "group_ids": [str(uuid4())]}]}, headers=api_headers)
+    assert r.status_code == 422
+    r = await client.put(URL, json={"links": [{"title": "X", "url": "/x", "group_ids": ["inte-ett-id"]}]}, headers=api_headers)
+    assert r.status_code == 422
+    assert org_settings.shared_links() is None
