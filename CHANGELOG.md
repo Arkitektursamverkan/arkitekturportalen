@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+## 0.47.0 – 2026-12-08
+
 - **Nytt: snabblänkar för en grupp.** En gemensam snabblänk på startsidan kan nu begränsas till en eller flera grupper. Under *Inställningar → Gemensamma snabblänkar* har varje länk fältet *Visas för*: lämnas det tomt ser alla inloggade länken, annars bara medlemmarna i de valda grupperna. Administratören ser alla länkar på inställningssidan, men på startsidan bara dem som gäller hen själv.
 
 ## 0.46.0 – 2026-12-04
