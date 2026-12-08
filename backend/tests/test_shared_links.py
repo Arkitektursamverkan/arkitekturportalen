@@ -10,6 +10,8 @@ Kontraktet som låses här:
 - En länk med grupper syns bara för gruppernas medlemmar. Administratören ser
   alla länkar på inställningssidan (all=true), men på startsidan bara sina.
 """
+from uuid import uuid4
+
 import pytest
 from sqlalchemy import delete
 
@@ -125,18 +127,13 @@ def test_check_link_url_direkt():
 
 @pytest.mark.asyncio
 async def test_lank_for_en_grupp_syns_bara_for_medlemmarna(client, repo, api_headers):
-    from uuid import uuid4
-
-    from app.models.user import UserORM
-    from sqlalchemy import select
-
-    medlem = await _anvandare(repo, "user", f"medlem-{uuid4().hex[:6]}@example.org")
+    epost = f"medlem-{uuid4().hex[:6]}@example.org"
+    person = await repo.create_local_user(name=epost, email=epost, password_hash="x", role="user")
+    medlem = {"Authorization": f"Bearer {issue_local_token(person)}"}
     annan = await _anvandare(repo, "user", f"annan-{uuid4().hex[:6]}@example.org")
     admin = await _anvandare(repo, "admin", f"admin-{uuid4().hex[:6]}@example.org")
     grupp = await repo.access.create_group(f"Enheten {uuid4().hex[:6]}", "", "test")
-    async with repo._session_factory() as s:
-        medlem_id = (await s.execute(select(UserORM.id).where(UserORM.email.like("medlem-%")).order_by(UserORM.created_at.desc()))).scalars().first()
-    await repo.access.set_group_members(grupp.id, [medlem_id], "test")
+    await repo.access.set_group_members(grupp.id, [person.id], "test")
     try:
         lankar = [
             {"title": "För alla", "url": "/alla/"},
@@ -164,8 +161,6 @@ async def test_lank_for_en_grupp_syns_bara_for_medlemmarna(client, repo, api_hea
 
 @pytest.mark.asyncio
 async def test_okand_grupp_tas_inte_emot(client, api_headers):
-    from uuid import uuid4
-
     r = await client.put(URL, json={"links": [{"title": "X", "url": "/x", "group_ids": [str(uuid4())]}]}, headers=api_headers)
     assert r.status_code == 422
     r = await client.put(URL, json={"links": [{"title": "X", "url": "/x", "group_ids": ["inte-ett-id"]}]}, headers=api_headers)
