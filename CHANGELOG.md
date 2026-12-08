@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+## 0.47.1 – 2026-12-08
+
 - **Rättat: alla snabblänkar med API-nyckel.** Anrop med API-nyckel nekades när de bad om alla gemensamma snabblänkar (`?all=true`), även dem som bara visas för en grupp. Nu får de samma svar som en administratör.
 
 ## 0.47.0 – 2026-12-08
