@@ -153,8 +153,10 @@ async def test_lank_for_en_grupp_syns_bara_for_medlemmarna(client, repo, api_hea
         # … men inställningssidan visar alla.
         assert titlar(await client.get(URL, params={"all": "true"}, headers=admin)) == ["För alla", "För enheten"]
         assert (await client.get(URL, params={"all": "true"}, headers=medlem)).status_code == 403
-        # Anropare med API-nyckel är inte medlem i någon grupp.
+        # Anropare med API-nyckel är inte medlem i någon grupp, men får liksom
+        # administratören hämta alla.
         assert titlar(await client.get(URL, headers=api_headers)) == ["För alla"]
+        assert titlar(await client.get(URL, params={"all": "true"}, headers=api_headers)) == ["För alla", "För enheten"]
     finally:
         await repo.access.delete_group(grupp.id, "test")
 

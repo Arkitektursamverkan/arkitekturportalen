@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+- **Rättat: alla snabblänkar med API-nyckel.** Anrop med API-nyckel nekades när de bad om alla gemensamma snabblänkar (`?all=true`), även dem som bara visas för en grupp. Nu får de samma svar som en administratör.
+
 ## 0.47.0 – 2026-12-08
 
 - **Nytt: snabblänkar för en grupp.** En gemensam snabblänk på startsidan kan nu begränsas till en eller flera grupper. Under *Inställningar → Gemensamma snabblänkar* har varje länk fältet *Visas för*: lämnas det tomt ser alla inloggade länken, annars bara medlemmarna i de valda grupperna. Administratören ser alla länkar på inställningssidan, men på startsidan bara dem som gäller hen själv.

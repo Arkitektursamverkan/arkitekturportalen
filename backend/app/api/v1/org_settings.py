@@ -210,7 +210,7 @@ async def get_shared_links(
     link, for the settings page (admins)."""
     stored = SharedLinks.model_validate(org_settings.shared_links() or {"links": []})
     if every:
-        if user.role != "admin":
+        if user.role not in ("admin", "system"):  # as require_admin: the API key counts
             raise HTTPException(status_code=403, detail="Bara administratörer ser alla länkar")
         return stored
     if not any(link.group_ids for link in stored.links):
