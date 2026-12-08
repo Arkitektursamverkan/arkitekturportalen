@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+- **Nytt: snabblänkar för en grupp.** En gemensam snabblänk på startsidan kan nu begränsas till en eller flera grupper. Under *Inställningar → Gemensamma snabblänkar* har varje länk fältet *Visas för*: lämnas det tomt ser alla inloggade länken, annars bara medlemmarna i de valda grupperna. Administratören ser alla länkar på inställningssidan, men på startsidan bara dem som gäller hen själv.
+
 ## 0.46.0 – 2026-12-04
 
 - **Nytt: flaggan syns direkt på alla objekt.** Flaggknappen fanns bara vid processer och i objektets panel. Nu sitter den också uppe till höger i grafen för applikationer, informationsobjekt, informationskällor och teknikkomponenter – på samma plats som vid processer – och bredvid namnet på servrar, servertjänster och objekt i egna listor. Knappen öppnar samma dialog som panelen och visar hur många flaggor objektet har.

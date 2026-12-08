@@ -3,14 +3,17 @@
 De visas först under Snabblänkar på startsidan, före var och ens egna
 genvägar. En länk kan gå till en annan webbplats (http/https) eller till en
 sökväg på samma server (/…), till exempel en tjänst som ligger bredvid
-portalen. Andra adresser (javascript:, data:, //värd, /\\värd) tas inte emot."""
+portalen. En länk kan begränsas till en eller flera grupper; då visas den bara
+för gruppernas medlemmar. Andra adresser (javascript:, data:, //värd, /\\värd) tas inte emot."""
 from __future__ import annotations
 
 import re
+from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
 
 MAX_LINKS = 12
+MAX_GROUPS = 20
 # En sökväg börjar med exakt ett / följt av något annat än / eller \ –
 # webbläsare läser både //värd och /\värd som en adress till en annan värd.
 _URL_RE = re.compile(r"^(https?://[^\s/\\$.?#][^\s]*|/(?![/\\])[^\s]*)$", re.IGNORECASE)
@@ -33,6 +36,8 @@ class SharedLink(BaseModel):
     description: str | None = Field(None, max_length=140)
     # Öppna i en ny flik i stället för i samma.
     new_tab: bool = False
+    # Grupper som ser länken; tomt = alla inloggade.
+    group_ids: list[UUID] = Field(default_factory=list, max_length=MAX_GROUPS)
 
     @field_validator("title")
     @classmethod

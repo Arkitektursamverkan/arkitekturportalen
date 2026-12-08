@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Alert, Box, Button, Card, CardContent, Checkbox, CircularProgress, Container, FormControlLabel, IconButton, MenuItem,
+  Alert, Autocomplete, Box, Button, Card, CardContent, Checkbox, CircularProgress, Container, FormControlLabel, IconButton, MenuItem,
   Radio, RadioGroup, Stack, TextField, Tooltip, Typography,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
@@ -15,8 +15,9 @@ import {
   type OrgSettingsAdmin, type OrgSettingsValues,
 } from "@/api/orgSettings";
 import {
-  SHARED_LINKS_MAX, isValidLinkUrl, useSharedLinks, useUpdateSharedLinks, type SharedLink,
+  SHARED_LINKS_MAX, isValidLinkUrl, useAllSharedLinks, useUpdateSharedLinks, type SharedLink,
 } from "@/api/sharedLinks";
+import { useGroups } from "@/api/access";
 
 const FIELDS: { key: TextKey; label: string; help: string }[] = [
   { key: "app_name", label: "Portalens namn", help: "Visas i stället för standardnamnet: i sidhuvudet, på inloggningssidan, i webbläsarens flik och i texterna. Tomt = standardnamnet." },
@@ -329,12 +330,13 @@ const ModulesCard: React.FC<{ data: OrgSettingsAdmin }> = ({ data }) => {
 };
 
 /**
- * Quick links for everyone: shown first under Snabblänkar on the start page,
- * before each person's own shortcuts. An address is a web address or a path on
+ * Quick links for everyone or for chosen groups: shown first under Snabblänkar
+ * on the start page, before each person's own shortcuts. An address is a web address or a path on
  * this server (e.g. a service beside the portal).
  */
 const SharedLinksCard: React.FC = () => {
-  const { data: stored, isLoading } = useSharedLinks();
+  const { data: stored, isLoading } = useAllSharedLinks();
+  const { data: groups = [] } = useGroups();
   const update = useUpdateSharedLinks();
   const [links, setLinks] = useState<SharedLink[]>([]);
   const [saved, setSaved] = useState(false);
@@ -354,7 +356,7 @@ const SharedLinksCard: React.FC = () => {
     });
   };
   const remove = (i: number) => { setSaved(false); setLinks((ls) => ls.filter((_, k) => k !== i)); };
-  const add = () => { setSaved(false); setLinks((ls) => [...ls, { title: "", url: "", description: "", new_tab: false }]); };
+  const add = () => { setSaved(false); setLinks((ls) => [...ls, { title: "", url: "", description: "", new_tab: false, group_ids: [] }]); };
 
   const problems = links.map((l) => ({
     title: !l.title.trim() ? "Ange en titel" : "",
@@ -367,7 +369,8 @@ const SharedLinksCard: React.FC = () => {
       <CardContent>
         <Typography variant="h6" gutterBottom>Gemensamma snabblänkar</Typography>
         <Typography variant="body2" sx={{ color: "text.secondary", mb: 2 }}>
-          Visas för alla inloggade, först under Snabblänkar på startsidan och före var och ens egna genvägar.
+          Visas först under Snabblänkar på startsidan, före var och ens egna genvägar – för alla inloggade,
+          eller bara för medlemmarna i de grupper du väljer på länken.
           Adressen kan vara en webbadress (https://…) eller en sida på samma server (/…). Högst {SHARED_LINKS_MAX} länkar.
         </Typography>
         {isLoading ? (
@@ -396,6 +399,18 @@ const SharedLinksCard: React.FC = () => {
                   label="Beskrivning (valfri)" size="small" fullWidth value={l.description ?? ""} slotProps={{ htmlInput: { maxLength: 140 } }}
                   sx={{ mt: 2 }} onChange={(e) => change(i, { description: e.target.value })}
                 />
+                <Autocomplete
+                  multiple size="small" sx={{ mt: 2 }}
+                  options={groups.map((g) => g.id)}
+                  getOptionLabel={(id) => groups.find((g) => g.id === id)?.name ?? "Borttagen grupp"}
+                  value={l.group_ids ?? []}
+                  onChange={(_, ids) => change(i, { group_ids: ids })}
+                  noOptionsText="Inga grupper finns"
+                  renderInput={(params) => (
+                    <TextField {...params} label="Visas för" placeholder={(l.group_ids ?? []).length ? "" : "Alla inloggade"}
+                      helperText="Välj grupper för att bara visa länken för deras medlemmar. Tomt = alla inloggade." />
+                  )}
+                />
                 <Stack direction="row" sx={{ alignItems: "center", mt: 1 }}>
                   <FormControlLabel
                     control={<Checkbox checked={Boolean(l.new_tab)} onChange={(e) => change(i, { new_tab: e.target.checked })} />}
@@ -420,7 +435,7 @@ const SharedLinksCard: React.FC = () => {
           </Stack>
         )}
         {update.isError && <Alert severity="error" sx={{ mt: 2 }}>{errorText(update.error)}</Alert>}
-        {saved && <Alert severity="success" sx={{ mt: 2 }}>Sparat. Länkarna syns nu för alla.</Alert>}
+        {saved && <Alert severity="success" sx={{ mt: 2 }}>Sparat. Länkarna syns nu på startsidan.</Alert>}
         <Stack direction="row" sx={{ justifyContent: "flex-end", mt: 2 }}>
           <Button
             variant="contained" startIcon={<SaveIcon />} disabled={update.isPending || invalid}
