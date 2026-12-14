@@ -13,6 +13,7 @@ from app.auth import CurrentUser, hash_password
 from app.dal.postgres_repository import PostgresRepository
 from app.dependencies import get_repository, require_admin, require_user
 from app.schemas.user import (
+    ExternalUserInvite,
     LocalUserCreate,
     PasswordReset,
     ProvisionCandidate,
@@ -47,6 +48,7 @@ def _user_to_read(u) -> UserRead:  # type: ignore[no-untyped-def]
         is_local=u.password_hash is not None,
         is_provisioned=u.entra_oid is None and u.password_hash is None,
         is_active=u.is_active,
+        is_external=u.is_external,
         created_at=u.created_at,
         last_login_at=u.last_login_at,
     )
@@ -129,6 +131,26 @@ async def provision_users(
         created=[_user_to_read(r) for r in created],
         skipped=[ProvisionSkipped(**s) for s in skipped],
     )
+
+
+@router.post("/external", response_model=UserRead)
+async def invite_external_user(
+    data: ExternalUserInvite,
+    admin: CurrentUser = Depends(require_admin),
+) -> UserRead:
+    """Bjud in ett externt konto: en B2B-gäst i Entra (ett konto ur en annan
+    organisation, inbjudet till katalogen) får logga in här och i Arkitekten.
+    Andra gäster avvisas. Kontot kopplas till sin Entra-identitet vid första
+    inloggningen. Finns adressen redan som Microsoft-konto eller förberett
+    konto markeras det kontot – rollen ändras då inte."""
+    repo = _get_pg_repo()
+    try:
+        row, created = await repo.invite_external_user(name=data.name, email=data.email, role=data.role)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    log.info("user.external_invited", user_id=str(row.id), email=row.email,
+             created=created, by=admin.email or admin.id)
+    return _user_to_read(row)
 
 
 @router.patch("/{user_id}", response_model=UserRead)

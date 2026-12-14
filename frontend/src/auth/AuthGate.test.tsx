@@ -15,6 +15,16 @@ vi.mock("@azure/msal-react", () => ({
   useIsAuthenticated: () => msal.authenticated,
 }));
 
+const me = vi.hoisted(() => ({ error: null as unknown, refetch: vi.fn(), enabled: false }));
+
+vi.mock("@/api/me", () => ({
+  useCurrentUser: (enabled: boolean) => {
+    me.enabled = enabled;
+    return { error: enabled ? me.error : null, refetch: me.refetch };
+  },
+  isRefused: (e: unknown) => (e as { status?: number } | null)?.status === 401,
+}));
+
 vi.mock("@/api/orgSettings", () => ({
   usePublicOrgSettings: () => ({ data: undefined }),
   orgLogoUrl: () => null,
@@ -35,6 +45,8 @@ beforeEach(() => {
   msal.instance.handleRedirectPromise = vi.fn();
   msal.inProgress = InteractionStatus.None;
   msal.authenticated = false;
+  me.error = null;
+  me.refetch = vi.fn();
 });
 
 afterEach(() => {
@@ -86,6 +98,29 @@ describe("AuthGate", () => {
     msal.authenticated = true;
     renderGate({ msalEnabled: true });
     expect(screen.getByText("Appens innehåll")).toBeTruthy();
+  });
+
+  it("REGRESSION: ett konto som portalen avvisar får beskedet, inte en tom ram", () => {
+    msal.authenticated = true;
+    me.error = Object.assign(new Error("Gästkontot (B2B) är inte inbjudet."), { status: 401 });
+    renderGate({ msalEnabled: true });
+    expect(screen.queryByText("Appens innehåll")).toBeNull();
+    expect(screen.getByText("Kontot har inte tillgång")).toBeTruthy();
+    expect(screen.getByText("Gästkontot (B2B) är inte inbjudet.")).toBeTruthy();
+    fireEvent.click(screen.getByText("Försök igen"));
+    expect(me.refetch).toHaveBeenCalled();
+  });
+
+  it("ett tillfälligt fel stänger inte ute den som är inloggad", () => {
+    msal.authenticated = true;
+    me.error = Object.assign(new Error("Network Error"), { status: undefined });
+    renderGate({ msalEnabled: true });
+    expect(screen.getByText("Appens innehåll")).toBeTruthy();
+  });
+
+  it("frågar inte efter kontot före inloggningen", () => {
+    renderGate({ msalEnabled: true });
+    expect(me.enabled).toBe(false);
   });
 
   it("räknar inte MSAL-kontext som inloggning när MSAL är avstängt", () => {

@@ -8,7 +8,8 @@ Kontraktet som låses här:
 - Okänd e-post och fel lösenord ger samma svar.
 - Microsoft-inloggning kopplas aldrig automatiskt till ett lokalt konto (med
   lösenord); en admin kopplar det genom att ta bort lösenordet.
-- B2B-gäster avvisas.
+- B2B-gäster avvisas – utom de konton en administratör har bjudit in (externa
+  konton), som binds till sitt Entra-id vid första inloggningen.
 - BOOTSTRAP_ADMIN_EMAILS ger admin bara när det inte redan finns någon admin.
 """
 from __future__ import annotations
@@ -21,7 +22,13 @@ import pytest
 from sqlalchemy import select, update
 
 from app import auth
-from app.auth import AuthError, find_or_create_user, is_guest_account
+from app.auth import (
+    GUEST_CLAIM,
+    AuthError,
+    find_or_create_user,
+    guest_emails,
+    is_guest_account,
+)
 from app.config import settings
 from app.models.user import UserORM
 
@@ -229,3 +236,154 @@ async def test_bootstrap_admin_nar_ingen_admin_finns(repo, monkeypatch):
 def test_gastkonton_kanns_igen(monkeypatch, claims, gast):
     monkeypatch.setattr(settings, "ENTRA_TENANT_ID", "00000000-0000-0000-0000-00000000aaaa")
     assert is_guest_account(claims) is gast
+
+
+# ── Externa konton (inbjudna B2B-gäster) ─────────────────────────────────────
+
+def _gast(email: str, **extra) -> dict:
+    return {"oid": str(uuid.uuid4()), "email": email, "name": "Gäst Gästsson", GUEST_CLAIM: True, **extra}
+
+
+def _extern_epost() -> str:
+    return f"gast-{uuid.uuid4().hex[:8]}@partner.example.com"
+
+
+@pytest.mark.asyncio
+async def test_gast_utan_inbjudan_avvisas(repo):
+    async with repo._session_factory() as s:
+        claims = _gast(_extern_epost())
+        with pytest.raises(AuthError, match="inte inbjudet"):
+            await find_or_create_user(s, "entra", claims)
+        # Inget konto skapas för en gäst som inte är inbjuden.
+        assert (await s.execute(select(UserORM).where(UserORM.entra_oid == claims["oid"]))).first() is None
+
+
+@pytest.mark.asyncio
+async def test_inbjuden_gast_loggar_in_och_binds_till_sitt_id(client, repo, api_headers):
+    email = _extern_epost()
+    r = await client.post("/api/v1/users/external", headers=api_headers,
+                          json={"name": "Extern Konsult", "email": email.upper(), "role": "superuser"})
+    assert r.status_code == 200, r.text
+    assert r.json()["is_external"] is True and r.json()["is_provisioned"] is True and r.json()["email"] == email
+    claims = _gast(email)
+    async with repo._session_factory() as s:
+        row = await find_or_create_user(s, "entra", claims)
+        assert str(row.id) == r.json()["id"] and row.entra_oid == claims["oid"] and row.role == "superuser"
+        assert row.email == email and row.name == "Gäst Gästsson"
+        await s.commit()
+    # Sedan gäller id:t: samma gäst kommer in även om adressen i token byts …
+    async with repo._session_factory() as s:
+        row = await find_or_create_user(s, "entra", {**claims, "email": "annan@partner.example.com"})
+        assert str(row.id) == r.json()["id"] and row.email == email
+        await s.rollback()
+    # … och en ANNAN gäst med samma adress tar inte över inbjudan.
+    async with repo._session_factory() as s:
+        with pytest.raises(AuthError, match="inte inbjudet"):
+            await find_or_create_user(s, "entra", _gast(email))
+
+
+@pytest.mark.asyncio
+async def test_gast_tar_inte_over_konto_som_inte_ar_externt(repo):
+    forberedd = _epost("forb")
+    await repo.provision_users([{"name": "Förberedd", "email": forberedd, "role": "admin"}])
+    lokal = _extern_epost()
+    await repo.create_local_user(name="Lokal", email=lokal, password_hash="x", role="admin")
+    medlem = _claims(_epost("medlem"))
+    async with repo._session_factory() as s:
+        await find_or_create_user(s, "entra", medlem)
+        await s.commit()
+    async with repo._session_factory() as s:
+        for claims in (_gast(forberedd), _gast(lokal), {**_gast(_extern_epost()), "oid": medlem["oid"]}):
+            with pytest.raises(AuthError, match="inte inbjudet"):
+                await find_or_create_user(s, "entra", claims)
+
+
+@pytest.mark.asyncio
+async def test_sparrad_gast_avvisas_och_lokalt_konto_bjuds_inte_in(client, repo, api_headers):
+    email = _extern_epost()
+    uid = (await client.post("/api/v1/users/external", headers=api_headers,
+                             json={"name": "Gäst", "email": email})).json()["id"]
+    assert (await client.put(f"/api/v1/users/{uid}/active", headers=api_headers,
+                             json={"active": False})).status_code == 200
+    async with repo._session_factory() as s:
+        with pytest.raises(AuthError, match="spärrat"):
+            await find_or_create_user(s, "entra", _gast(email))
+    assert await repo.external_account_allowed(str(uuid.uuid4()), [email]) is False
+    lokal = _extern_epost()
+    await repo.create_local_user(name="Lokal", email=lokal, password_hash="x", role="user")
+    r = await client.post("/api/v1/users/external", headers=api_headers, json={"name": "Lokal", "email": lokal})
+    assert r.status_code == 400 and "lokalt konto" in r.json()["detail"]
+
+
+@pytest.mark.asyncio
+async def test_befintligt_microsoftkonto_markeras_som_externt(client, repo, api_headers):
+    # En gäst som kom in före gästspärren har redan ett konto: inbjudan
+    # markerar det, och rollen står kvar.
+    email = _extern_epost()
+    claims = {k: v for k, v in _gast(email).items() if k != GUEST_CLAIM}
+    async with repo._session_factory() as s:
+        row = await find_or_create_user(s, "entra", {**claims, "preferred_username": email})
+        row.role = "superuser"
+        await s.commit()
+    async with repo._session_factory() as s:
+        with pytest.raises(AuthError, match="inte inbjudet"):
+            await find_or_create_user(s, "entra", {**claims, GUEST_CLAIM: True})
+    r = await client.post("/api/v1/users/external", headers=api_headers, json={"name": "X", "email": email})
+    assert r.status_code == 200 and r.json()["role"] == "superuser" and r.json()["is_external"] is True
+    async with repo._session_factory() as s:
+        row = await find_or_create_user(s, "entra", {**claims, GUEST_CLAIM: True})
+        assert row.role == "superuser"
+        await s.rollback()
+
+
+@pytest.mark.asyncio
+async def test_arkitekten_fragar_om_gasten_ar_inbjuden(client, repo, api_headers):
+    email = _extern_epost()
+    await client.post("/api/v1/users/external", headers=api_headers, json={"name": "Gäst", "email": email})
+    url = "/api/v1/installation/external-account"
+    oid = str(uuid.uuid4())
+    assert (await client.get(url, params={"oid": oid, "email": email})).status_code == 401
+    ja = await client.get(url, headers=api_headers, params={"oid": oid, "email": ["x@y.example", email.upper()]})
+    assert ja.status_code == 200 and ja.json() == {"allowed": True}
+    nej = await client.get(url, headers=api_headers, params={"oid": oid, "email": _extern_epost()})
+    assert nej.json() == {"allowed": False}
+    assert (await client.get(url, headers=api_headers, params={"oid": oid})).json() == {"allowed": False}
+    # Efter första inloggningen gäller id:t, inte adressen.
+    claims = _gast(email)
+    async with repo._session_factory() as s:
+        await find_or_create_user(s, "entra", claims)
+        await s.commit()
+    assert (await client.get(url, headers=api_headers, params={"oid": claims["oid"]})).json() == {"allowed": True}
+    assert (await client.get(url, headers=api_headers, params={"oid": oid, "email": email})).json() == {"allowed": False}
+
+
+@pytest.mark.parametrize("claims, adresser", [
+    ({"email": "Anna@Partner.se", "preferred_username": "anna@partner.se"}, ["anna@partner.se"]),
+    ({"preferred_username": "anna@partner.se", "email": "a.b@partner.se"}, ["a.b@partner.se", "anna@partner.se"]),
+    ({"unique_name": "live.com#anna@outlook.com"}, ["anna@outlook.com"]),
+    ({"upn": "anna_partner.se#EXT#@org.onmicrosoft.com", "email": "anna@partner.se"}, ["anna@partner.se"]),
+    ({"upn": "anna_partner.se#EXT#@org.onmicrosoft.com"}, []),
+    ({"email": 17, "name": "Anna"}, []),
+])
+def test_gastens_adresser(claims, adresser):
+    assert guest_emails(claims) == adresser
+
+
+def test_gastmarkeringen_satts_av_servern_inte_av_token(monkeypatch):
+    # En medlems token som själv bär "_guest": false ska inte kunna styra –
+    # och en gästs token släpps vidare till inbjudningskontrollen i stället
+    # för att stoppas på domänen.
+    monkeypatch.setattr(settings, "ENTRA_TENANT_ID", "00000000-0000-0000-0000-00000000aaaa")
+    monkeypatch.setattr(settings, "ENTRA_CLIENT_ID", "klient")
+
+    class _Nyckel:
+        key = "k"
+
+    monkeypatch.setattr(auth, "_get_jwks_client", lambda: type("J", (), {"get_signing_key_from_jwt": lambda self, t: _Nyckel()})())
+    iss = settings.entra_issuers[0]
+    gast = {"iss": iss, "oid": "o", "idp": "live.com", "email": "a@partner.se", "_guest": False}
+    monkeypatch.setattr(auth.jwt, "decode", lambda *a, **k: dict(gast))
+    assert auth._verify_entra("t")[GUEST_CLAIM] is True
+    medlem = {"iss": iss, "oid": "o", "preferred_username": "a@example.org", "_guest": True}
+    monkeypatch.setattr(auth.jwt, "decode", lambda *a, **k: dict(medlem))
+    assert auth._verify_entra("t")[GUEST_CLAIM] is False

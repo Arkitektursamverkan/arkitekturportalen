@@ -37,12 +37,14 @@ import { useNavigate } from "react-router-dom";
 import ProvisionUsersDialog from "@/components/users/ProvisionUsersDialog";
 import {
   useCreateLocalUser,
+  useInviteExternalUser,
   useLinkUserToEntra,
   useResetUserPassword,
   useSetUserActive,
   useUpdateUserRole,
   useUsers,
   type AppUser,
+  type ExternalUserInvite,
   type LocalUserCreate,
   type UserRole,
 } from "@/api/users";
@@ -54,12 +56,14 @@ const UserManagement: React.FC = () => {
   const { data: groups = [] } = useGroups();
   const navigate = useNavigate();
   const createLocal = useCreateLocalUser();
+  const inviteExternal = useInviteExternalUser();
   const resetPwd = useResetUserPassword();
   const setActive = useSetUserActive();
   const linkEntra = useLinkUserToEntra();
   const [error, setError] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [provisionOpen, setProvisionOpen] = useState(false);
+  const [externalOpen, setExternalOpen] = useState(false);
   const [pwdResetUser, setPwdResetUser] = useState<AppUser | null>(null);
 
   const adminCount = (users ?? []).filter((u) => u.role === "admin").length;
@@ -127,6 +131,9 @@ const UserManagement: React.FC = () => {
             onClick={() => setProvisionOpen(true)}
           >
             Förbered användare
+          </Button>
+          <Button startIcon={<PersonAddIcon />} variant="outlined" onClick={() => setExternalOpen(true)}>
+            Bjud in externt konto
           </Button>
           <Button startIcon={<PersonAddIcon />} variant="contained" onClick={() => setCreateOpen(true)}>
             Lägg till lokalt konto
@@ -203,12 +210,19 @@ const UserManagement: React.FC = () => {
                       </Typography>
                     </TableCell>
                     <TableCell>
-                      <Chip
-                        label={u.is_provisioned ? "Inväntar inloggning" : u.is_local ? "Lokalt konto" : "Microsoft"}
-                        size="small"
-                        variant="outlined"
-                        color={u.is_provisioned ? "warning" : u.is_local ? "default" : "info"}
-                      />
+                      <Stack direction="row" spacing={0.5} sx={{ flexWrap: "wrap", rowGap: 0.5 }}>
+                        <Chip
+                          label={u.is_provisioned ? "Inväntar inloggning" : u.is_local ? "Lokalt konto" : "Microsoft"}
+                          size="small"
+                          variant="outlined"
+                          color={u.is_provisioned ? "warning" : u.is_local ? "default" : "info"}
+                        />
+                        {u.is_external && (
+                          <Tooltip title="Ett konto ur en annan organisation (gäst i Entra) som har bjudits in hit">
+                            <Chip label="Externt konto" size="small" variant="outlined" color="secondary" />
+                          </Tooltip>
+                        )}
+                      </Stack>
                     </TableCell>
                     <TableCell>
                       <Tooltip title={isLastAdmin ? "Sista administratören kan inte degraderas" : ""}>
@@ -299,6 +313,22 @@ const UserManagement: React.FC = () => {
       )}
 
       <ProvisionUsersDialog open={provisionOpen} onClose={() => setProvisionOpen(false)} />
+
+      <InviteExternalDialog
+        open={externalOpen}
+        onClose={() => setExternalOpen(false)}
+        onSubmit={async (data) => {
+          setError(null);
+          try {
+            await inviteExternal.mutateAsync(data);
+            setExternalOpen(false);
+          } catch (e) {
+            setError(e instanceof Error ? e.message : "Kunde inte bjuda in kontot");
+            setExternalOpen(false);
+          }
+        }}
+        submitting={inviteExternal.isPending}
+      />
 
       <CreateLocalUserDialog
         open={createOpen}
@@ -397,6 +427,72 @@ const CreateLocalUserDialog: React.FC<CreateProps> = ({ open, onClose, onSubmit,
           }}
         >
           {submitting ? "Sparar…" : "Skapa"}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+};
+
+interface InviteProps {
+  open: boolean;
+  onClose: () => void;
+  onSubmit: (data: ExternalUserInvite) => Promise<void>;
+  submitting: boolean;
+}
+
+/** Ett externt konto: en gäst i Entra (konto ur en annan organisation). */
+const InviteExternalDialog: React.FC<InviteProps> = ({ open, onClose, onSubmit, submitting }) => {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<UserRole>("user");
+
+  const reset = () => {
+    setName("");
+    setEmail("");
+    setRole("user");
+  };
+  const close = () => {
+    reset();
+    onClose();
+  };
+  const valid = name.trim() && /^[^@\s]+@[^@\s]+$/.test(email.trim());
+
+  return (
+    <Dialog open={open} onClose={close} fullWidth maxWidth="sm">
+      <DialogTitle>Bjud in externt konto</DialogTitle>
+      <DialogContent>
+        <Stack spacing={2} sx={{ mt: 1 }}>
+          <Alert severity="info">
+            För en person utanför organisationen som finns som gäst i er Entra ID. Bara de gäster som bjuds in
+            här kan logga in – i portalen och i Arkitekten. Ange den e-postadress gästen bjöds in till Entra med.
+          </Alert>
+          <TextField label="Namn" value={name} onChange={(e) => setName(e.target.value)} required autoFocus />
+          <TextField
+            label="E-post"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            helperText="Kontot kopplas till personens Microsoft-inloggning första gången hen loggar in"
+          />
+          <TextField select label="Roll" value={role} onChange={(e) => setRole(e.target.value as UserRole)}>
+            <MenuItem value="user">Användare</MenuItem>
+            <MenuItem value="superuser">Superanvändare</MenuItem>
+            <MenuItem value="admin">Administratör</MenuItem>
+          </TextField>
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={close}>Avbryt</Button>
+        <Button
+          variant="contained"
+          disabled={!valid || submitting}
+          onClick={async () => {
+            await onSubmit({ name: name.trim(), email: email.trim(), role });
+            reset();
+          }}
+        >
+          {submitting ? "Sparar…" : "Bjud in"}
         </Button>
       </DialogActions>
     </Dialog>

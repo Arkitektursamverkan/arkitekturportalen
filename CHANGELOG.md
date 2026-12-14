@@ -7,6 +7,9 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+- **Externa konton: bjud in en gäst.** En person utanför organisationen som finns som gäst (B2B) i Entra ID kan nu få logga in. En administratör bjuder in kontot under *Användare → Bjud in externt konto* med namn, e-postadress och roll. Andra gäster avvisas som förut. Kontot kopplas till personens Microsoft-inloggning första gången hen loggar in, och gäller då också i Arkitekten (från Arkitektens nästa version). Ett inbjudet konto spärras som andra konton. Databasen får en ny kolumn (migrering 0082).
+- **Rättat: ett konto som inte släpps in får veta det.** Den som loggade in med Microsoft men avvisades av portalen (en gäst som inte är inbjuden, ett spärrat konto, fel e-postdomän) såg portalens ram utan innehåll. Nu visas beskedet, med knappar för att försöka igen och logga ut.
+
 ## 0.47.1 – 2026-12-08
 
 - **Rättat: alla snabblänkar med API-nyckel.** Anrop med API-nyckel nekades när de bad om alla gemensamma snabblänkar (`?all=true`), även dem som bara visas för en grupp. Nu får de samma svar som en administratör.

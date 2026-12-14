@@ -12,6 +12,10 @@ address at startup, PUT /api/v1/installation/plattform where the platform
 registers its internal API address (with the webhook secret it already has) –
 so that the portal's service needs no reference to the platform's.
 
+GET /api/v1/installation/external-account answers Arkitekten, which signs the
+same Entra accounts in, whether a B2B guest is invited (Users → Bjud in
+externt konto) – so that one list holds for the whole installation.
+
 GET /api/v1/client-config is public: what the portal's web app needs before
 sign-in (the Entra ids are public in any SPA) when its /config.js leaves them
 empty."""
@@ -20,7 +24,7 @@ from __future__ import annotations
 import hmac
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Header, HTTPException, Response, status
+from fastapi import APIRouter, Header, HTTPException, Query, Response, status
 from pydantic import BaseModel
 
 from app.config import settings
@@ -50,6 +54,25 @@ async def get_installation(
     caller = _caller(x_api_key, x_installation_secret)
     response.headers["Cache-Control"] = "no-store"
     return installation.snapshot(include_secret=caller == "key")
+
+
+@router.get("/installation/external-account")
+async def get_external_account(
+    response: Response,
+    oid: Annotated[str, Query(min_length=1, max_length=64)],
+    email: Annotated[list[str] | None, Query(max_length=8)] = None,
+    x_api_key: Annotated[str | None, Header()] = None,
+) -> dict[str, bool]:
+    if not _matches(x_api_key, settings.API_KEY):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing or invalid authentication")
+    from app.dal.postgres_repository import PostgresRepository
+    from app.dependencies import get_repository
+
+    repo = get_repository()
+    response.headers["Cache-Control"] = "no-store"
+    if not isinstance(repo, PostgresRepository):
+        return {"allowed": False}
+    return {"allowed": await repo.external_account_allowed(oid, [e[:255] for e in email or []])}
 
 
 class ArkitektenRegistration(BaseModel):

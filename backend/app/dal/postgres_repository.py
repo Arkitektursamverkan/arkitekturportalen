@@ -1173,6 +1173,38 @@ class PostgresRepository(GraphRepository):
             await s.refresh(row)
             return row
 
+    async def invite_external_user(self, *, name: str, email: str, role: str) -> tuple[UserORM, bool]:
+        """Mark an account as an invited B2B guest, creating it (no oid, no
+        password) when the address is new. Returns (row, created). An
+        existing account keeps its name and role. Raises ValueError for a
+        local account – that one signs in with a password, not as a guest."""
+        async with self._session_factory() as s:
+            address = email.strip().lower()
+            row = (await s.execute(select(UserORM).where(UserORM.email == address))).scalar_one_or_none()
+            created = row is None
+            if row is None:
+                row = UserORM(id=uuid.uuid4(), name=name.strip(), email=address, role=role, is_external=True)
+                s.add(row)
+            elif row.password_hash is not None:
+                raise ValueError(
+                    "Det finns redan ett lokalt konto med den e-postadressen. "
+                    "Koppla det till Microsoft-inloggningen först."
+                )
+            else:
+                row.is_external = True
+            await s.commit()
+            await s.refresh(row)
+            return row, created
+
+    async def external_account_allowed(self, oid: str, emails: list[str]) -> bool:
+        """Is this B2B guest invited (and not blocked)? For the installation's
+        other services, which sign the same accounts in."""
+        from app.auth import invited_guest
+
+        async with self._session_factory() as s:
+            row = await invited_guest(s, oid, [e.strip().lower() for e in emails if e.strip()])
+            return row is not None and row.is_active
+
     async def set_user_password(self, user_id: UUID, password_hash: str | None) -> UserORM | None:
         async with self._session_factory() as s:
             row = await s.get(UserORM, user_id)

@@ -19,7 +19,9 @@ import { loginRequest } from "./msalConfig";
 import { describeAuthError } from "./msal";
 import { hasValidLocalToken, setLocalToken } from "./localSession";
 import { clearSignedOut, markAutoLogin, mayAutoLogin } from "./sharedLogin";
+import { signOut } from "./signOut";
 import { apiClient } from "@/api/client";
+import { isRefused, useCurrentUser } from "@/api/me";
 import { orgLogoUrl, usePublicOrgSettings } from "@/api/orgSettings";
 
 interface Props {
@@ -52,6 +54,11 @@ const AuthGate: React.FC<Props> = ({ children, msalEnabled, initialError }) => {
   }, []);
 
   const isAuthenticated = (msalEnabled && isMsalAuthenticated) || hasLocal;
+  // Microsoft kan ha loggat in ett konto som portalen inte släpper in (en
+  // gäst som inte är inbjuden, ett spärrat konto, fel domän). REGRESSION: då
+  // visades appens ram utan innehåll, och ingen fick veta varför.
+  const me = useCurrentUser(msalEnabled && isMsalAuthenticated && !hasLocal);
+  const refused = msalEnabled && isMsalAuthenticated && !hasLocal && isRefused(me.error);
   const { data: org } = usePublicOrgSettings();
   // A new installation has no accounts: the first visit creates the administrator.
   const { data: setup } = useQuery({
@@ -88,6 +95,27 @@ const AuthGate: React.FC<Props> = ({ children, msalEnabled, initialError }) => {
         <Typography variant="body2" sx={{ mt: 2 }}>
           Loggar in…
         </Typography>
+      </CenterBox>
+    );
+  }
+
+  if (refused) {
+    return (
+      <CenterBox>
+        <Typography variant="h5" component="h1" sx={{ mb: 2, fontWeight: 600 }}>
+          Kontot har inte tillgång
+        </Typography>
+        <Alert severity="warning" sx={{ mb: 3, maxWidth: 480 }}>
+          {me.error instanceof Error ? me.error.message : "Kontot släpps inte in."}
+        </Alert>
+        <Stack direction="row" spacing={1}>
+          <Button variant="outlined" onClick={() => void me.refetch()}>
+            Försök igen
+          </Button>
+          <Button variant="contained" onClick={() => void signOut()}>
+            Logga ut
+          </Button>
+        </Stack>
       </CenterBox>
     );
   }
