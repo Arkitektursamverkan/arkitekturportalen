@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+## 0.48.1 – 2026-12-14
+
 - **Rättat: en inbjuden gäst kunde avvisas vid första inloggningen.** Webbklienten skickar flera anrop samtidigt direkt efter inloggningen. Det första kopplade kontot till gästens Microsoft-inloggning, och ett av de andra kunde då hinna leta efter kontot mitt i kopplingen och få nej. Gästen såg i så fall beskedet "Kontot har inte tillgång" tills sidan laddades om.
 
 ## 0.48.0 – 2026-12-14
