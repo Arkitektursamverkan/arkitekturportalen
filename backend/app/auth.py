@@ -31,7 +31,7 @@ import httpx
 import jwt
 import structlog
 from jwt import PyJWKClient
-from sqlalchemy import delete, select
+from sqlalchemy import and_, delete, or_, select
 
 from app.config import settings
 from app.models.user import UserORM
@@ -199,25 +199,30 @@ async def invited_guest(session: Any, oid: str, emails: list[str]) -> UserORM | 
 
     A guest that has signed in before is known by its object id. Before the
     first sign-in the invitation is matched on the e-mail address – only an
-    invitation nobody has claimed yet, never a local account. Reads only."""
-    row = (await session.execute(select(UserORM).where(UserORM.entra_oid == oid))).scalar_one_or_none()
-    if row is not None:
-        return row if row.is_external else None
-    if not emails:
-        return None
-    return (
+    invitation nobody has claimed yet, never a local account. Reads only.
+
+    ONE query for both: the web app sends several requests at once after the
+    first sign-in, and each links the account. REGRESSION: with two queries,
+    a request could look for the object id before another request's link was
+    committed and for the unclaimed invitation after – finding neither, and
+    refusing the guest that had just been let in."""
+    unclaimed = and_(
+        UserORM.is_external.is_(True),
+        UserORM.entra_oid.is_(None),
+        UserORM.password_hash.is_(None),
+        UserORM.email.in_(emails),
+    )
+    rows = (
         await session.execute(
             select(UserORM)
-            .where(
-                UserORM.is_external.is_(True),
-                UserORM.entra_oid.is_(None),
-                UserORM.password_hash.is_(None),
-                UserORM.email.in_(emails),
-            )
+            .where(or_(UserORM.entra_oid == oid, unclaimed) if emails else UserORM.entra_oid == oid)
             .order_by(UserORM.created_at)
-            .limit(1)
         )
-    ).scalar_one_or_none()
+    ).scalars().all()
+    known = next((r for r in rows if r.entra_oid == oid), None)
+    if known is not None:
+        return known if known.is_external else None
+    return rows[0] if rows else None
 
 
 def is_guest_account(claims: dict[str, Any]) -> bool:

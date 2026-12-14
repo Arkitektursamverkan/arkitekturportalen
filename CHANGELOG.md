@@ -7,6 +7,8 @@ funktioner, en ny korrigering för rättelser.
 
 ## Ej släppt
 
+- **Rättat: en inbjuden gäst kunde avvisas vid första inloggningen.** Webbklienten skickar flera anrop samtidigt direkt efter inloggningen. Det första kopplade kontot till gästens Microsoft-inloggning, och ett av de andra kunde då hinna leta efter kontot mitt i kopplingen och få nej. Gästen såg i så fall beskedet "Kontot har inte tillgång" tills sidan laddades om.
+
 ## 0.48.0 – 2026-12-14
 
 - **Externa konton: bjud in en gäst.** En person utanför organisationen som finns som gäst (B2B) i Entra ID kan nu få logga in. En administratör bjuder in kontot under *Användare → Bjud in externt konto* med namn, e-postadress och roll. Andra gäster avvisas som förut. Kontot kopplas till personens Microsoft-inloggning första gången hen loggar in, och gäller då också i Arkitekten (från Arkitektens nästa version). Ett inbjudet konto spärras som andra konton. Databasen får en ny kolumn (migrering 0082).
