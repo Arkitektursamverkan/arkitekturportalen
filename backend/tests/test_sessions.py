@@ -387,3 +387,34 @@ def test_gastmarkeringen_satts_av_servern_inte_av_token(monkeypatch):
     medlem = {"iss": iss, "oid": "o", "preferred_username": "a@example.org", "_guest": True}
     monkeypatch.setattr(auth.jwt, "decode", lambda *a, **k: dict(medlem))
     assert auth._verify_entra("t")[GUEST_CLAIM] is False
+
+
+@pytest.mark.asyncio
+async def test_gastens_forsta_anrop_samtidigt_slapps_alla_in(client, repo, api_headers, monkeypatch):
+    # REGRESSION: webbklientens samtidiga anrop direkt efter första
+    # inloggningen – ett av dem letade efter kontots id före en annan begärans
+    # koppling och efter den obundna inbjudan efter, och gästen fick 401.
+    email = _extern_epost()
+    await client.post("/api/v1/users/external", headers=api_headers, json={"name": "Gäst", "email": email})
+    claims = _gast(email)
+    statements: list[str] = []
+    original = auth.select
+
+    def counting_select(*a, **k):
+        statements.append("select")
+        return original(*a, **k)
+
+    monkeypatch.setattr(auth, "select", counting_select)
+    async with repo._session_factory() as s:
+        assert await auth.invited_guest(s, claims["oid"], [email]) is not None
+    assert statements == ["select"]  # en fråga: ingen lucka mellan id och inbjudan
+    monkeypatch.undo()
+
+    import asyncio
+
+    resultat = await asyncio.gather(
+        *(repo.find_or_create_user_from_claims("entra", dict(claims)) for _ in range(12)),
+        return_exceptions=True,
+    )
+    assert [r for r in resultat if isinstance(r, Exception)] == []
+    assert {r.entra_oid for r in resultat} == {claims["oid"]}
