@@ -98,6 +98,8 @@ apiClient.interceptors.response.use(
       detailText((error.response?.data as { detail?: unknown })?.detail) ??
       error.message ??
       "An unexpected error occurred";
-    return Promise.reject(new Error(message));
+    // Statuskoden följer med: inloggningsspärren skiljer "kontot släpps inte
+    // in" (401) från ett tillfälligt fel.
+    return Promise.reject(Object.assign(new Error(message), { status: error.response?.status }));
   }
 );

@@ -3,7 +3,9 @@
 Two token formats are accepted:
   - **Entra-issued (RS256)** — verified against Microsoft's JWKS. The
     preferred_username must match ALLOWED_EMAIL_DOMAINS. Users are
-    auto-created in ea_users on first login.
+    auto-created in ea_users on first login. A B2B guest (an account from
+    another organisation, invited to the tenant) is let in only when an
+    administrator has invited that account here (ea_users.is_external).
   - **Locally-issued (HS256)** — verified against LOCAL_AUTH_SECRET. These
     are issued by /auth/login when a user signs in with email + password
     against an entry an admin created in ea_users.
@@ -147,8 +149,13 @@ def _verify_entra(token: str) -> dict[str, Any]:
     if iss not in settings.entra_issuers:
         raise AuthError(f"Invalid Entra token: unexpected issuer {iss!r}")
 
-    if is_guest_account(claims):
-        raise AuthError("Gästkonton (B2B) kan inte logga in – använd ett konto i organisationens egen katalog")
+    # Set here, after the signature is verified, whatever the token itself
+    # says: find_or_create_user lets a guest in only when it is invited.
+    claims[GUEST_CLAIM] = is_guest_account(claims)
+    if claims[GUEST_CLAIM]:
+        # The guest's own domain is not the organisation's: the invitation
+        # is what lets the account in, not ALLOWED_EMAIL_DOMAINS.
+        return claims
 
     upn = (claims.get("preferred_username") or claims.get("upn") or "").lower()
     if not upn:
@@ -156,6 +163,61 @@ def _verify_entra(token: str) -> dict[str, Any]:
     if not org_settings.email_domain_allowed(upn):
         raise AuthError(f"Email domain not allowed: {upn}")
     return claims
+
+
+GUEST_CLAIM = "_guest"
+
+GUEST_NOT_INVITED = (
+    "Gästkontot (B2B) är inte inbjudet. En administratör bjuder in det under "
+    "Användare → Bjud in externt konto."
+)
+
+
+def guest_emails(claims: dict[str, Any]) -> list[str]:
+    """The addresses a guest's token gives for the account, most telling
+    first. No claim is always there: `email` is the address the guest was
+    invited with, `preferred_username` (v2.0) the sign-in name at home, and
+    v1.0 tokens carry `unique_name` (`live.com#anna@example.com` for a
+    personal account). The guest's name in this tenant (`…#EXT#@…`) is not an
+    address anyone would type in, and is left out."""
+    found: list[str] = []
+    for key in ("email", "preferred_username", "upn", "unique_name"):
+        value = claims.get(key)
+        if not isinstance(value, str):
+            continue
+        value = value.strip().lower()
+        if "#ext#" in value:
+            continue
+        value = value.rsplit("#", 1)[-1]
+        if "@" in value and value not in found:
+            found.append(value)
+    return found
+
+
+async def invited_guest(session: Any, oid: str, emails: list[str]) -> UserORM | None:
+    """The account an administrator has invited this guest to, or None.
+
+    A guest that has signed in before is known by its object id. Before the
+    first sign-in the invitation is matched on the e-mail address – only an
+    invitation nobody has claimed yet, never a local account. Reads only."""
+    row = (await session.execute(select(UserORM).where(UserORM.entra_oid == oid))).scalar_one_or_none()
+    if row is not None:
+        return row if row.is_external else None
+    if not emails:
+        return None
+    return (
+        await session.execute(
+            select(UserORM)
+            .where(
+                UserORM.is_external.is_(True),
+                UserORM.entra_oid.is_(None),
+                UserORM.password_hash.is_(None),
+                UserORM.email.in_(emails),
+            )
+            .order_by(UserORM.created_at)
+            .limit(1)
+        )
+    ).scalar_one_or_none()
 
 
 def is_guest_account(claims: dict[str, Any]) -> bool:
@@ -264,6 +326,8 @@ async def find_or_create_user(
         oid = claims.get("oid")
         if not oid:
             raise AuthError("Token missing oid claim")
+        if claims.get(GUEST_CLAIM):
+            return await _sign_in_guest(session, oid, claims, now)
         row = (await session.execute(select(UserORM).where(UserORM.entra_oid == oid))).scalar_one_or_none()
         name = claims.get("name") or claims.get("preferred_username") or claims.get("upn") or ""
         email = (
@@ -344,6 +408,28 @@ async def find_or_create_user(
     if token_version != (row.token_version or 0):
         raise AuthError("Token har återkallats – logga in igen")
     row.last_login_at = now
+    return row
+
+
+async def _sign_in_guest(session: Any, oid: str, claims: dict[str, Any], now: datetime) -> UserORM:
+    """A B2B guest: only the account an administrator has invited. Nothing is
+    created here, the role is the one the invitation gave, and the address
+    stays the one the administrator typed in."""
+    emails = guest_emails(claims)
+    row = await invited_guest(session, oid, emails)
+    if row is None:
+        log.warning("auth.guest_refused", oid=oid, emails=emails)
+        raise AuthError(GUEST_NOT_INVITED)
+    if not row.is_active:
+        raise AuthError("Kontot är spärrat")
+    if row.entra_oid is None:
+        row.entra_oid = oid
+        log.info("user.guest_linked", oid=oid, email=row.email, user_id=str(row.id), role=row.role)
+    name = claims.get("name")
+    if isinstance(name, str) and name.strip() and row.name != name.strip():
+        row.name = name.strip()
+    row.last_login_at = now
+    await sync_entra_groups(session, row, claims)
     return row
 
 

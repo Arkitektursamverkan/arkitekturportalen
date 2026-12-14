@@ -20,6 +20,7 @@ class UserRead(BaseModel):
     is_local: bool
     is_provisioned: bool
     is_active: bool = True
+    is_external: bool = False
     created_at: datetime
     last_login_at: datetime | None
 
@@ -47,6 +48,14 @@ class LocalUserCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
     email: str = Field(..., min_length=3, max_length=255)
     password: str = Field(..., min_length=8, max_length=128)
+    role: Role = "user"
+
+
+class ExternalUserInvite(BaseModel):
+    """Ett externt konto (B2B-gäst i Entra) som ska få logga in."""
+
+    name: str = Field(..., min_length=1, max_length=255)
+    email: str = Field(..., min_length=3, max_length=255, pattern=r"^[^@\s]+@[^@\s]+$")
     role: Role = "user"
 
 

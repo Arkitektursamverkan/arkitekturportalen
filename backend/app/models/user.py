@@ -30,6 +30,11 @@ class UserORM(Base):
     is_active: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=True, server_default="true"
     )
+    # Externt konto: en B2B-gäst i Entra (konto ur en annan organisation) som
+    # en administratör har bjudit in. Gäster utan markeringen avvisas.
+    is_external: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

@@ -12,6 +12,8 @@ export interface AppUser {
   is_local: boolean;
   is_provisioned: boolean;
   is_active: boolean;
+  /** Externt konto: en inbjuden B2B-gäst i Entra. */
+  is_external?: boolean;
   created_at: string;
   last_login_at: string | null;
 }
@@ -81,6 +83,22 @@ export function useCreateLocalUser() {
   return useMutation({
     mutationFn: (payload: LocalUserCreate) =>
       apiClient.post<AppUser>("/users", payload).then((r) => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: userKeys.all }),
+  });
+}
+
+export interface ExternalUserInvite {
+  name: string;
+  email: string;
+  role: UserRole;
+}
+
+/** Bjuder in ett externt konto (B2B-gäst i Entra) – andra gäster avvisas. */
+export function useInviteExternalUser() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: ExternalUserInvite) =>
+      apiClient.post<AppUser>("/users/external", payload).then((r) => r.data),
     onSuccess: () => qc.invalidateQueries({ queryKey: userKeys.all }),
   });
 }

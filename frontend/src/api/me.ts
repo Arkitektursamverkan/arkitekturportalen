@@ -18,7 +18,12 @@ export const meKeys = {
   all: ["me"] as const,
 };
 
-export function useCurrentUser() {
+/** Sant när servern avvisade kontot (401) – inte vid ett tillfälligt fel. */
+export function isRefused(error: unknown): boolean {
+  return (error as { status?: number } | null)?.status === 401;
+}
+
+export function useCurrentUser(enabled: boolean = true) {
   return useQuery({
     queryKey: meKeys.all,
     queryFn: async () => {
@@ -26,5 +31,8 @@ export function useCurrentUser() {
       return data;
     },
     staleTime: 5 * 60_000,
+    enabled,
+    // Ett avvisat konto blir inte insläppt av att frågan ställs igen.
+    retry: (failures, error) => !isRefused(error) && failures < 3,
   });
 }
